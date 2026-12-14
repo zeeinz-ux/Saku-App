@@ -717,12 +717,21 @@ function renderAnggaran() {
   const categoryCardsHtml = CATEGORIES.expense.map((cat, idx) => {
     const limit = Number(state.budgets[cat.id]) || 0;
     const spent = monthTx.filter(t => t.category === cat.id).reduce((s, t) => s + Number(t.amount), 0);
-    const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
-    const barWidth = Math.min(100, pct);
+    const hasLimit = limit > 0;
+    const pct = hasLimit ? Math.round((spent / limit) * 100) : 0;
+    const barWidth = hasLimit ? Math.min(100, pct) : 0;
 
     let barColor = 'linear-gradient(90deg, #6EA8FE 0%, #5B5CE6 100%)';
-    if (pct >= 100) barColor = '#EF4444';
-    else if (pct >= 80) barColor = '#F59E0B';
+    if (hasLimit && pct >= 100) barColor = '#EF4444';
+    else if (hasLimit && pct >= 80) barColor = '#F59E0B';
+
+    const rightBadge = hasLimit
+      ? `<span class="text-[0.8125rem] font-bold tabular-nums ${pct >= 100 ? 'text-[#EF4444]' : 'text-[#181926] dark:text-[#F4F5FA]'} shrink-0">${pct}%</span>`
+      : `<span class="text-[0.75rem] font-semibold text-[#7A7D8F] dark:text-[#9296AA] shrink-0">Tanpa batas</span>`;
+
+    const subAmountText = hasLimit
+      ? `${formatRupiah(spent)} / ${formatRupiah(limit)}`
+      : (spent > 0 ? `Terpakai ${formatRupiah(spent)} (belum dibatasi)` : 'Belum diatur');
 
     return `
       <button onclick="openEditBudgetModal('${cat.id}')" class="motion-tap w-full px-4 py-3.5 text-left flex items-center gap-3.5 ${idx < CATEGORIES.expense.length - 1 ? 'hairline-b' : ''}">
@@ -732,18 +741,24 @@ function renderAnggaran() {
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2">
             <p class="text-[0.875rem] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(cat.label)}</p>
-            <span class="text-[0.8125rem] font-bold tabular-nums ${pct >= 100 ? 'text-[#EF4444]' : 'text-[#181926] dark:text-[#F4F5FA]'} shrink-0">${pct}%</span>
+            ${rightBadge}
           </div>
           <div class="mt-1.5 h-1.5 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
             <div class="h-full rounded-full transition-all duration-300" style="width: ${barWidth}%; background: ${barColor};"></div>
           </div>
           <p class="text-[0.6875rem] text-[#7A7D8F] dark:text-[#9296AA] tabular-nums mt-1.5">
-            ${formatRupiah(spent)} / ${formatRupiah(limit)}
+            ${subAmountText}
           </p>
         </div>
       </button>
     `;
   }).join('');
+
+  const hasAnyBudget = totalBudget > 0;
+  const budgetHeadline = hasAnyBudget ? formatRupiah(totalBudget) : 'Tanpa Batas';
+  const budgetSubtitle = hasAnyBudget
+    ? `${totalPct}% dari total anggaran bulan ini terpakai`
+    : 'Mode bebas aktif. Pengeluaran tetap tercatat tanpa batas, atau ketuk kategori di bawah untuk mengatur batas.';
 
   return `
     <!-- Monthly Budget Summary Card -->
@@ -753,13 +768,13 @@ function renderAnggaran() {
         <span>Terpakai</span>
       </div>
       <div class="flex items-baseline justify-between gap-2">
-        <p class="text-[1.5rem] font-bold tracking-tight tabular-nums text-[#181926] dark:text-[#F4F5FA]">${formatRupiah(totalBudget)}</p>
+        <p class="text-[1.5rem] font-bold tracking-tight tabular-nums text-[#181926] dark:text-[#F4F5FA]">${budgetHeadline}</p>
         <p class="text-[0.9375rem] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA]">${formatRupiah(totalSpent)}</p>
       </div>
       <div class="h-2.5 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
         <div class="h-full rounded-full transition-all duration-300" style="width: ${totalPct}%; background: linear-gradient(90deg, #6EA8FE 0%, #5B5CE6 100%);"></div>
       </div>
-      <p class="text-[0.75rem] font-medium text-[#7A7D8F] dark:text-[#9296AA]">${totalPct}% dari total anggaran bulan ini terpakai</p>
+      <p class="text-[0.75rem] font-medium text-[#7A7D8F] dark:text-[#9296AA]">${budgetSubtitle}</p>
     </section>
 
     <!-- Categories List -->
@@ -804,6 +819,7 @@ function openEditBudgetModal(catId) {
             class="w-full text-[1.25rem] font-bold tabular-nums bg-transparent focus:outline-none"
           />
         </div>
+        <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA] mt-1.5">Isi 0 atau kosongkan jika ingin mode bebas tanpa batas.</p>
       </div>
       <button onclick="saveBudgetLimit('${cat.id}')" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[1rem]">
         Simpan Anggaran
