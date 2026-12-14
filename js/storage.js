@@ -275,7 +275,7 @@ export function loadState() {
         return {
           userName: parsed.userName || 'Catatan Saku',
           wallets: parsed.wallets,
-          budgets: parsed.budgets || getDefaultState().budgets,
+          budgets: parsed.budgets || getEmptyState().budgets,
           goals: Array.isArray(parsed.goals) ? parsed.goals : [],
           transactions: parsed.transactions
         };
