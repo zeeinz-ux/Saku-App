@@ -18,7 +18,11 @@ import {
   getCategoryMeta,
   getWalletById,
   formatDateGroupLabel,
-  exportToCSV
+  exportToCSV,
+  parseQuickAddParams,
+  resolveCategoryByInput,
+  resolveWalletByInput,
+  hasTransactionRef
 } from './storage.js';
 import {
   runSpring,
@@ -780,7 +784,12 @@ function openEditBudgetModal(catId) {
     <div class="space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-[1.125rem] font-bold">Batas Anggaran ${escapeHtml(cat.label)}</h2>
-        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
+        <button type="button" onclick="closeModal()" aria-label="Tutup" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div>
         <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1.5">Batas Maksimal per Bulan (Rp)</label>
@@ -1016,7 +1025,12 @@ function openEditNameModal() {
     <div class="space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-[1.125rem] font-bold">Ubah Nama Panggilan</h2>
-        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
+        <button type="button" onclick="closeModal()" aria-label="Tutup" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div class="saku-card px-4 py-3.5">
         <input
@@ -1051,7 +1065,12 @@ function openAddWalletModal() {
     <div class="space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-[1.125rem] font-bold">Tambah Dompet Baru</h2>
-        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
+        <button type="button" onclick="closeModal()" aria-label="Tutup" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div>
         <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Nama Dompet / Bank</label>
@@ -1224,7 +1243,12 @@ function openAddGoalModal() {
     <div class="space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-[1.125rem] font-bold">Target Tabungan Baru</h2>
-        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
+        <button type="button" onclick="closeModal()" aria-label="Tutup" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div>
         <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Nama Target</label>
@@ -1271,7 +1295,12 @@ function openAddGoalDepositModal(goalId) {
     <div class="space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-[1.125rem] font-bold">Tabung ke ${escapeHtml(goal.name)}</h2>
-        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
+        <button type="button" onclick="closeModal()" aria-label="Tutup" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div class="saku-card px-4 py-3.5 flex items-center gap-2">
         <span class="text-[1rem] font-bold text-[#7A7D8F]">Rp</span>
@@ -1684,7 +1713,12 @@ function openInstallGuideModal() {
     <div class="space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-[1.125rem] font-bold">Pasang Saku di Layar Utama</h2>
-        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
+        <button type="button" onclick="closeModal()" aria-label="Tutup" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       ${canPrompt ? `
         <button onclick="triggerNativeInstall()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[0.9375rem]">
@@ -1867,7 +1901,81 @@ function completeOnboarding() {
   }
 
   switchTab('beranda');
-  showToast(`Halo, ${cleanName}!`);
+  if (pendingDeepLinkTx) {
+    const queued = pendingDeepLinkTx;
+    pendingDeepLinkTx = null;
+    commitQuickAddTransaction(queued);
+  } else {
+    showToast(`Halo, ${cleanName}!`);
+  }
+}
+
+let pendingDeepLinkTx = null;
+
+function commitQuickAddTransaction(parsed) {
+  if (!parsed || parsed.error) return;
+  if (parsed.ref && hasTransactionRef(parsed.ref)) {
+    showToast('Transaksi dari tautan ini sudah tersimpan');
+    return;
+  }
+
+  const cat = resolveCategoryByInput(parsed.type, parsed.catRaw);
+  const wallet = resolveWalletByInput(parsed.walletRaw);
+  if (!wallet) {
+    showToast('Dompet belum tersedia', true);
+    return;
+  }
+
+  const tx = {
+    id: 'tx-' + Date.now(),
+    type: parsed.type,
+    amount: parsed.amount,
+    category: cat.id,
+    walletId: wallet.id,
+    toWalletId: '',
+    date: getIsoDateOffset(0),
+    note: parsed.note || cat.label,
+    ...(parsed.ref ? { ref: parsed.ref } : {})
+  };
+
+  applyTransactionBalanceEffect(tx, 1);
+  state.transactions.unshift(tx);
+  saveState(state);
+  render();
+
+  showToast(`Tercatat: ${cat.label} (${formatRupiah(tx.amount, true)})`, {
+    actionLabel: 'Batal',
+    duration: 5000,
+    onAction: () => {
+      const idx = state.transactions.findIndex(t => t.id === tx.id);
+      if (idx !== -1) {
+        applyTransactionBalanceEffect(state.transactions[idx], -1);
+        state.transactions.splice(idx, 1);
+        saveState(state);
+        render();
+        showToast('Transaksi dibatalkan');
+      }
+    }
+  });
+}
+
+function checkUrlQuickAdd() {
+  const parsed = parseQuickAddParams(window.location.search);
+  if (!parsed) return;
+
+  window.history.replaceState({}, '', window.location.pathname);
+
+  if (parsed.error) {
+    showToast(parsed.error, true);
+    return;
+  }
+
+  if (!prefs.onboarded) {
+    pendingDeepLinkTx = parsed;
+    return;
+  }
+
+  commitQuickAddTransaction(parsed);
 }
 
 // Expose handlers to window for dynamic template event attributes
@@ -1952,6 +2060,7 @@ function initApp() {
     }, { passive: true });
   }
   switchTab('beranda');
+  checkUrlQuickAdd();
   if (!prefs.onboarded) {
     renderOnboarding();
   }

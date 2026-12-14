@@ -155,13 +155,13 @@ export function getEmptyState(userName = 'Pengguna', walletName = 'Dompet Utama'
       }
     ],
     budgets: {
-      belanja: 1000000,
-      makan: 1000000,
-      transport: 500000,
-      tagihan: 500000,
-      hiburan: 300000,
-      kesehatan: 300000,
-      lainnya: 300000
+      belanja: 0,
+      makan: 0,
+      transport: 0,
+      tagihan: 0,
+      hiburan: 0,
+      kesehatan: 0,
+      lainnya: 0
     },
     goals: [],
     transactions: []
@@ -466,4 +466,55 @@ export function exportToCSV() {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
   showToast('File CSV siap dibuka di Excel');
+}
+
+export function parseQuickAddParams(searchStr) {
+  if (!searchStr) return null;
+  const params = new URLSearchParams(searchStr);
+  if (params.get('add') !== '1') return null;
+
+  const rawType = (params.get('type') || 'expense').trim().toLowerCase();
+  const type = rawType === 'income' ? 'income' : 'expense';
+  const rawAmount = Number(params.get('amount'));
+
+  if (!Number.isFinite(rawAmount) || rawAmount <= 0) {
+    return { error: 'Nominal tautan tidak valid' };
+  }
+
+  return {
+    type,
+    catRaw: (params.get('cat') || '').trim(),
+    amount: Math.round(rawAmount),
+    note: (params.get('note') || '').trim().slice(0, 120),
+    walletRaw: (params.get('wallet') || '').trim(),
+    ref: (params.get('ref') || '').trim().slice(0, 80)
+  };
+}
+
+export function resolveCategoryByInput(type, rawCat) {
+  const list = type === 'income' ? CATEGORIES.income : CATEGORIES.expense;
+  const key = String(rawCat || '').trim().toLowerCase();
+  if (key) {
+    const exact = list.find(c => c.id.toLowerCase() === key || c.label.toLowerCase() === key);
+    if (exact) return exact;
+    const partial = list.find(c => c.label.toLowerCase().includes(key) || key.includes(c.id.toLowerCase()));
+    if (partial) return partial;
+  }
+  return list.find(c => c.id === 'lainnya') || list[0];
+}
+
+export function resolveWalletByInput(rawWallet) {
+  const key = String(rawWallet || '').trim().toLowerCase();
+  if (key) {
+    const exact = state.wallets.find(w => w.id.toLowerCase() === key || w.name.toLowerCase() === key);
+    if (exact) return exact;
+    const partial = state.wallets.find(w => w.name.toLowerCase().includes(key));
+    if (partial) return partial;
+  }
+  return state.wallets[0];
+}
+
+export function hasTransactionRef(ref) {
+  if (!ref) return false;
+  return state.transactions.some(t => t.ref === ref);
 }

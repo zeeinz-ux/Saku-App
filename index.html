@@ -49,9 +49,10 @@
     </div>
 
     <!-- Top Feedback Toast -->
-    <div id="toast" role="status" aria-live="polite" class="ios-toast fixed top-5 left-1/2 z-50 px-4 py-2.5 rounded-full bg-[#181926]/95 dark:bg-[#F4F5FA]/95 text-white dark:text-[#181926] text-[0.8125rem] font-medium shadow-lg flex items-center gap-2 whitespace-nowrap">
-      <span id="toast-icon" class="w-2 h-2 rounded-full bg-[#34C759]"></span>
-      <span id="toast-text">Tersimpan</span>
+    <div id="toast" role="status" aria-live="polite" class="ios-toast fixed top-5 left-1/2 z-50 max-w-[92vw] px-4 py-2.5 rounded-full bg-[#181926]/95 dark:bg-[#F4F5FA]/95 text-white dark:text-[#181926] text-[0.8125rem] font-medium shadow-lg flex items-center gap-2">
+      <span id="toast-icon" class="w-2 h-2 rounded-full bg-[#34C759] shrink-0"></span>
+      <span id="toast-text" class="truncate">Tersimpan</span>
+      <button id="toast-action" type="button" class="hidden ml-1 px-2.5 py-0.5 rounded-full bg-[#5B5CE6] text-white text-[0.75rem] font-bold shrink-0">Batal</button>
     </div>
 
     <!-- Dynamic Top Header -->

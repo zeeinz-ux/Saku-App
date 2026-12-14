@@ -39,14 +39,47 @@ export function bindTactilePress(root = document) {
 }
 
 let toastTimer = null;
-export function showToast(message, isError = false) {
+export function showToast(message, isErrorOrOpts = false) {
   const toast = document.getElementById('toast');
   const text = document.getElementById('toast-text');
   const dot = document.getElementById('toast-icon');
+  const actionBtn = document.getElementById('toast-action');
   if (!toast || !text || !dot) return;
 
+  const opts = typeof isErrorOrOpts === 'object' && isErrorOrOpts !== null
+    ? isErrorOrOpts
+    : { isError: Boolean(isErrorOrOpts) };
+  const isError = Boolean(opts.isError);
+  const duration = Number(opts.duration) || (opts.actionLabel ? 4800 : 2400);
+
   text.textContent = message;
-  dot.className = `w-2 h-2 rounded-full ${isError ? 'bg-[#EF4444]' : 'bg-[#34C759]'}`;
+  dot.className = `w-2 h-2 rounded-full shrink-0 ${isError ? 'bg-[#EF4444]' : 'bg-[#34C759]'}`;
+
+  const hideToast = () => {
+    toast.style.pointerEvents = 'none';
+    runSpring(toast, {
+      opacity: [1, 0],
+      transform: ['translate(-50%, 0px) scale(1)', 'translate(-50%, -20px) scale(0.94)']
+    }, { stiffness: 400, damping: 32, mass: 0.85 });
+  };
+
+  if (actionBtn) {
+    if (opts.actionLabel && typeof opts.onAction === 'function') {
+      actionBtn.textContent = opts.actionLabel;
+      actionBtn.classList.remove('hidden');
+      toast.style.pointerEvents = 'auto';
+      actionBtn.onclick = () => {
+        if (toastTimer) clearTimeout(toastTimer);
+        actionBtn.classList.add('hidden');
+        hideToast();
+        opts.onAction();
+      };
+    } else {
+      actionBtn.classList.add('hidden');
+      actionBtn.onclick = null;
+      toast.style.pointerEvents = 'none';
+    }
+  }
 
   if (toastTimer) clearTimeout(toastTimer);
   runSpring(toast, {
@@ -55,11 +88,12 @@ export function showToast(message, isError = false) {
   }, { stiffness: 460, damping: 28, mass: 0.8 });
 
   toastTimer = setTimeout(() => {
-    runSpring(toast, {
-      opacity: [1, 0],
-      transform: ['translate(-50%, 0px) scale(1)', 'translate(-50%, -20px) scale(0.94)']
-    }, { stiffness: 400, damping: 32, mass: 0.85 });
-  }, 2400);
+    if (actionBtn) {
+      actionBtn.classList.add('hidden');
+      actionBtn.onclick = null;
+    }
+    hideToast();
+  }, duration);
 }
 
 // ==========================================
