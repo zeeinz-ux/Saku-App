@@ -1,0 +1,1602 @@
+import {
+  CATEGORIES,
+  WALLET_STYLES,
+  state,
+  prefs,
+  getIsoDateOffset,
+  getEmptyState,
+  getDefaultState,
+  saveState,
+  savePrefs,
+  formatRupiah,
+  formatCompactRupiah,
+  formatInputDigits,
+  parseFormattedDigits,
+  escapeHtml,
+  getTimeGreeting,
+  getCurrentMonthTransactions,
+  getCategoryMeta,
+  getWalletById,
+  formatDateGroupLabel,
+  exportToCSV
+} from './storage.js';
+import {
+  runSpring,
+  bindTactilePress,
+  showToast,
+  showModal,
+  closeModal,
+  setupSheetSwipeDismiss
+} from './motion.js';
+
+let deferredInstallPrompt = null;
+
+const ui = {
+  activeTab: 'beranda',
+  selectedWalletId: null,
+  txFilterType: 'all',
+  txSearchQuery: '',
+  showTxSearch: false,
+  overviewType: 'expense',
+  activeDonutIdx: null
+};
+
+// 6. THEME, PRIVACY & NAVIGATION
+// ==========================================
+function applyTheme() {
+  const htmlEl = document.documentElement;
+  const metaTheme = document.getElementById('meta-theme-color');
+  if (prefs.darkMode) {
+    htmlEl.classList.add('dark');
+    if (metaTheme) metaTheme.setAttribute('content', '#0E0F14');
+  } else {
+    htmlEl.classList.remove('dark');
+    if (metaTheme) metaTheme.setAttribute('content', '#F4F5FA');
+  }
+}
+
+function toggleTheme() {
+  prefs.darkMode = !prefs.darkMode;
+  savePrefs();
+  applyTheme();
+  render();
+  showToast(prefs.darkMode ? 'Mode Gelap aktif' : 'Mode Terang aktif');
+}
+
+function toggleHideBalances() {
+  prefs.hideBalances = !prefs.hideBalances;
+  savePrefs();
+  render();
+  showToast(prefs.hideBalances ? 'Saldo disamarkan' : 'Saldo ditampilkan');
+}
+
+function switchTab(tabName) {
+  ui.activeTab = tabName;
+  ui.activeDonutIdx = null;
+  const tabs = ['beranda', 'transaksi', 'anggaran', 'dompet'];
+  tabs.forEach(t => {
+    const btn = document.getElementById(`nav-${t}`);
+    if (!btn) return;
+    const label = btn.querySelector('span');
+    if (t === tabName) {
+      btn.className = 'motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#5B5CE6] transition-colors';
+      btn.setAttribute('aria-current', 'page');
+      if (label) label.className = 'text-[11px] font-semibold';
+    } else {
+      btn.className = 'motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#7A7D8F] dark:text-[#9296AA] transition-colors';
+      btn.removeAttribute('aria-current');
+      if (label) label.className = 'text-[11px] font-medium';
+    }
+  });
+
+  const scrollEl = document.getElementById('main-scroll');
+  if (scrollEl) scrollEl.scrollTop = 0;
+
+  render();
+  if (scrollEl) {
+    runSpring(scrollEl, { opacity: [0.65, 1], transform: ['translateY(8px)', 'translateY(0px)'] }, { stiffness: 420, damping: 32, mass: 0.8 });
+  }
+}
+
+// ==========================================
+// 7. HEADER & VIEW RENDERERS
+// ==========================================
+function render() {
+  renderHeader();
+  const main = document.getElementById('main-scroll');
+  if (!main) return;
+
+  if (ui.activeTab === 'beranda') {
+    main.innerHTML = renderBeranda();
+  } else if (ui.activeTab === 'transaksi') {
+    main.innerHTML = renderTransaksi();
+  } else if (ui.activeTab === 'anggaran') {
+    main.innerHTML = renderAnggaran();
+  } else if (ui.activeTab === 'dompet') {
+    main.innerHTML = renderDompet();
+  }
+
+  bindTactilePress(document);
+}
+
+function renderHeader() {
+  const header = document.getElementById('app-header');
+  if (!header) return;
+
+  const themeIcon = prefs.darkMode
+    ? '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+    : '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+
+  if (ui.activeTab === 'beranda') {
+    header.innerHTML = `
+      <div class="flex items-center justify-between mb-2.5">
+        <button onclick="switchTab('dompet')" aria-label="Menu dompet dan pengaturan" class="motion-tap w-10 h-10 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="8" x2="20" y2="8"></line>
+            <line x1="4" y1="16" x2="15" y2="16"></line>
+          </svg>
+        </button>
+        <button onclick="toggleTheme()" aria-label="Ganti tema" class="motion-tap w-10 h-10 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
+          ${themeIcon}
+        </button>
+      </div>
+      <div>
+        <p class="text-[13px] font-medium text-[#7A7D8F] dark:text-[#9296AA]">${getTimeGreeting()}</p>
+        <button onclick="openEditNameModal()" class="group inline-flex items-center gap-1.5 text-left">
+          <h1 class="text-[22px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">${escapeHtml(state.userName || 'Catatan Saku')}</h1>
+          <svg class="w-3.5 h-3.5 text-[#7A7D8F] opacity-60 group-hover:opacity-100 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </button>
+      </div>
+    `;
+  } else if (ui.activeTab === 'transaksi') {
+    header.innerHTML = `
+      <div class="flex items-center justify-between">
+        <button onclick="switchTab('beranda')" aria-label="Kembali ke Beranda" class="motion-tap w-10 h-10 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <h1 class="text-[17px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Transaksi</h1>
+        <button onclick="toggleTxSearch()" aria-label="Cari transaksi" class="motion-tap w-10 h-10 rounded-full ${ui.showTxSearch ? 'bg-[#5B5CE6] text-white' : 'bg-white dark:bg-[#181A22] text-[#181926] dark:text-[#F4F5FA]'} border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center">
+          <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
+    `;
+  } else if (ui.activeTab === 'anggaran') {
+    header.innerHTML = `
+      <div class="flex items-center justify-between">
+        <button onclick="switchTab('beranda')" aria-label="Kembali ke Beranda" class="motion-tap w-10 h-10 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <h1 class="text-[17px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Anggaran</h1>
+        <button onclick="openBudgetGuideModal()" aria-label="Atur semua anggaran" class="motion-tap w-10 h-10 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="12" cy="5" r="1"></circle>
+            <circle cx="12" cy="19" r="1"></circle>
+          </svg>
+        </button>
+      </div>
+    `;
+  } else if (ui.activeTab === 'dompet') {
+    header.innerHTML = `
+      <div class="flex items-center justify-between">
+        <button onclick="switchTab('beranda')" aria-label="Kembali ke Beranda" class="motion-tap w-10 h-10 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <h1 class="text-[17px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Dompet & Profil</h1>
+        <button onclick="toggleTheme()" aria-label="Ganti tema" class="motion-tap w-10 h-10 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
+          ${themeIcon}
+        </button>
+      </div>
+    `;
+  }
+}
+
+// ==========================================
+// 8. TAB 1: BERANDA (SCREEN 1 REFERENCE)
+// ==========================================
+function renderBeranda() {
+  const totalBalance = state.wallets.reduce((sum, w) => sum + (Number(w.balance) || 0), 0);
+  const monthTx = getCurrentMonthTransactions();
+  const monthIncome = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+  const monthExpense = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+
+  const eyeIcon = prefs.hideBalances
+    ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>'
+    : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+
+  const walletRowsHtml = state.wallets.map((w, idx) => {
+    const st = WALLET_STYLES[w.styleIdx % WALLET_STYLES.length] || WALLET_STYLES[0];
+    return `
+      <button onclick="openWalletFilter('${w.id}')" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left ${idx < state.wallets.length - 1 ? 'hairline-b' : ''}">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${st.bgLight}; color: ${st.color};">
+            ${st.icon}
+          </div>
+          <span class="text-[14px] font-semibold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(w.name)}</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-[14px] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA]">${formatRupiah(w.balance)}</span>
+          <svg class="w-4 h-4 text-[#7A7D8F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  // Donut Overview Computation
+  const targetType = ui.overviewType;
+  const filteredOverviewTx = monthTx.filter(t => t.type === targetType);
+  const totalOverview = filteredOverviewTx.reduce((s, t) => s + Number(t.amount), 0);
+  const catList = targetType === 'income' ? CATEGORIES.income : CATEGORIES.expense;
+
+  const breakdown = catList.map(cat => {
+    const sum = filteredOverviewTx
+      .filter(t => t.category === cat.id)
+      .reduce((s, t) => s + Number(t.amount), 0);
+    return { ...cat, sum };
+  }).filter(item => item.sum > 0).sort((a, b) => b.sum - a.sum);
+
+  const topSlices = breakdown.slice(0, 5);
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius;
+  let accumulatedOffset = 0;
+
+  const donutSegmentsHtml = topSlices.length > 0
+    ? topSlices.map((item, i) => {
+        const pct = totalOverview > 0 ? item.sum / totalOverview : 0;
+        const dash = pct * circumference;
+        const gap = circumference - dash;
+        const offset = -accumulatedOffset;
+        accumulatedOffset += dash;
+        const isSelected = ui.activeDonutIdx === i;
+        return `
+          <circle
+            onclick="toggleDonutSlice(${i})"
+            cx="54" cy="54" r="${radius}"
+            fill="transparent"
+            stroke="${item.color}"
+            stroke-width="${isSelected ? '14' : '11'}"
+            stroke-dasharray="${dash} ${gap}"
+            stroke-dashoffset="${offset}"
+            stroke-linecap="round"
+            class="cursor-pointer transition-all duration-200"
+          />
+        `;
+      }).join('')
+    : `<circle cx="54" cy="54" r="${radius}" fill="transparent" stroke="rgba(122,125,143,0.18)" stroke-width="11" />`;
+
+  const activeSlice = ui.activeDonutIdx !== null && topSlices[ui.activeDonutIdx] ? topSlices[ui.activeDonutIdx] : null;
+  const centerLabel = activeSlice ? activeSlice.label : (targetType === 'expense' ? 'Total Keluar' : 'Total Masuk');
+  const centerAmount = activeSlice ? formatCompactRupiah(activeSlice.sum) : formatCompactRupiah(totalOverview);
+
+  const legendHtml = topSlices.length > 0
+    ? topSlices.map((item, i) => {
+        const pct = totalOverview > 0 ? Math.round((item.sum / totalOverview) * 100) : 0;
+        const isSelected = ui.activeDonutIdx === i;
+        return `
+          <button onclick="toggleDonutSlice(${i})" class="w-full flex items-center justify-between text-left py-1 px-1.5 rounded-lg transition ${isSelected ? 'bg-black/[0.04] dark:bg-white/[0.06]' : ''}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${item.color};"></span>
+              <span class="text-[12px] font-medium text-[#7A7D8F] dark:text-[#9296AA] truncate">${escapeHtml(item.label)}</span>
+            </div>
+            <span class="text-[12px] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA] shrink-0 ml-2">${pct}%</span>
+          </button>
+        `;
+      }).join('')
+    : `<p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] leading-relaxed">Belum ada catatan ${targetType === 'expense' ? 'pengeluaran' : 'pemasukan'} di bulan ini.</p>`;
+
+  return `
+    <!-- Hero Balance Card -->
+    <section class="hero-balance-card p-5 text-white">
+      <div class="relative z-10 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[13px] font-medium text-white/85">Total Saldo</span>
+            <button onclick="toggleHideBalances()" aria-label="Sembunyikan atau tampilkan saldo" class="motion-tap p-1 rounded-full bg-white/15 hover:bg-white/25 transition">
+              ${eyeIcon}
+            </button>
+          </div>
+          <p class="text-[28px] font-bold tracking-tight tabular-nums mt-1 truncate">${formatRupiah(totalBalance)}</p>
+          <div class="flex items-center gap-3 mt-2.5 text-[12px] font-medium text-white/90">
+            <span class="inline-flex items-center gap-1">
+              <span class="text-[#86EFAC]">↑</span> ${formatCompactRupiah(monthIncome)}
+            </span>
+            <span class="opacity-50">•</span>
+            <span class="inline-flex items-center gap-1">
+              <span class="text-[#FCA5A5]">↓</span> ${formatCompactRupiah(monthExpense)}
+            </span>
+          </div>
+        </div>
+        <button onclick="openTransactionModal()" aria-label="Tambah transaksi" class="motion-tap w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+            <circle cx="17" cy="14.5" r="1.2" fill="currentColor"></circle>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Accounts / Wallets Section -->
+    <section>
+      <div class="flex items-center justify-between px-0.5 mb-2.5">
+        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Dompet</h2>
+        <button onclick="switchTab('dompet')" class="text-[13px] font-semibold text-[#5B5CE6]">Lihat Semua</button>
+      </div>
+      <div class="saku-card overflow-hidden">
+        ${walletRowsHtml}
+      </div>
+    </section>
+
+    <!-- Spending Overview Donut Card -->
+    <section>
+      <div class="flex items-center justify-between px-0.5 mb-2.5">
+        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Ringkasan Bulan Ini</h2>
+        <button onclick="toggleOverviewType()" class="motion-tap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] text-[12px] font-semibold text-[#181926] dark:text-[#F4F5FA]">
+          <span>${targetType === 'expense' ? 'Pengeluaran' : 'Pemasukan'}</span>
+          <svg class="w-3.5 h-3.5 text-[#7A7D8F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+      <div class="saku-card p-4 flex items-center gap-4">
+        <div class="relative w-[108px] h-[108px] shrink-0 flex items-center justify-center">
+          <svg class="w-[108px] h-[108px] -rotate-90" viewBox="0 0 108 108">
+            ${donutSegmentsHtml}
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2 pointer-events-none">
+            <span class="text-[12px] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA] leading-tight">${centerAmount}</span>
+            <span class="text-[10px] font-medium text-[#7A7D8F] dark:text-[#9296AA] truncate max-w-[72px] mt-0.5">${escapeHtml(centerLabel)}</span>
+          </div>
+        </div>
+        <div class="flex-1 min-w-0 space-y-0.5">
+          ${legendHtml}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function openWalletFilter(walletId) {
+  ui.selectedWalletId = walletId;
+  ui.txFilterType = 'all';
+  switchTab('transaksi');
+}
+
+function toggleOverviewType() {
+  ui.overviewType = ui.overviewType === 'expense' ? 'income' : 'expense';
+  ui.activeDonutIdx = null;
+  render();
+}
+
+function toggleDonutSlice(idx) {
+  ui.activeDonutIdx = ui.activeDonutIdx === idx ? null : idx;
+  render();
+}
+
+// ==========================================
+// 9. TAB 2: TRANSAKSI (SCREEN 2 REFERENCE)
+// ==========================================
+function renderTransaksi() {
+  let list = [...state.transactions].sort((a, b) => {
+    if (a.date !== b.date) return b.date.localeCompare(a.date);
+    return b.id.localeCompare(a.id);
+  });
+
+  if (ui.selectedWalletId) {
+    list = list.filter(t => t.walletId === ui.selectedWalletId || t.toWalletId === ui.selectedWalletId);
+  }
+
+  if (ui.txFilterType === 'income') {
+    list = list.filter(t => t.type === 'income');
+  } else if (ui.txFilterType === 'expense') {
+    list = list.filter(t => t.type === 'expense');
+  }
+
+  if (ui.txSearchQuery.trim()) {
+    const q = ui.txSearchQuery.trim().toLowerCase();
+    list = list.filter(t => {
+      const cat = getCategoryMeta(t);
+      const w = getWalletById(t.walletId);
+      return (
+        String(t.note || '').toLowerCase().includes(q) ||
+        cat.label.toLowerCase().includes(q) ||
+        w.name.toLowerCase().includes(q)
+      );
+    });
+  }
+
+  const activeWallet = ui.selectedWalletId ? getWalletById(ui.selectedWalletId) : null;
+
+  // Group by date
+  const groups = {};
+  list.forEach(tx => {
+    const d = tx.date || getIsoDateOffset(0);
+    if (!groups[d]) groups[d] = [];
+    groups[d].push(tx);
+  });
+
+  const groupKeys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+  const groupsHtml = groupKeys.length > 0
+    ? groupKeys.map(dateKey => {
+        const rows = groups[dateKey].map((tx, idx) => {
+          const cat = getCategoryMeta(tx);
+          const wallet = getWalletById(tx.walletId);
+          const isExpense = tx.type === 'expense';
+          const isIncome = tx.type === 'income';
+          const sign = isExpense ? '-' : (isIncome ? '+' : '');
+          const amountColor = isExpense
+            ? 'text-[#EF4444]'
+            : (isIncome ? 'text-[#10B981]' : 'text-[#5B5CE6]');
+
+          const subtitle = tx.type === 'transfer'
+            ? `${escapeHtml(wallet.name)} → ${escapeHtml(getWalletById(tx.toWalletId).name)}`
+            : `${escapeHtml(cat.label)} • ${escapeHtml(wallet.name)}`;
+
+          return `
+            <button onclick="openTransactionModal('${tx.id}')" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left ${idx < groups[dateKey].length - 1 ? 'hairline-b' : ''}">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style="background-color: ${cat.bgLight}; color: ${cat.color};">
+                  ${cat.icon}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[14px] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(tx.note || cat.label)}</p>
+                  <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] truncate mt-0.5">${subtitle}</p>
+                </div>
+              </div>
+              <span class="text-[14px] font-bold tabular-nums shrink-0 ${amountColor}">${sign}${formatRupiah(tx.amount)}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-2">
+            <h3 class="text-[13px] font-bold text-[#181926] dark:text-[#F4F5FA] px-1">${formatDateGroupLabel(dateKey)}</h3>
+            <div class="saku-card overflow-hidden">${rows}</div>
+          </div>
+        `;
+      }).join('')
+    : `
+      <div class="saku-card p-8 text-center space-y-2">
+        <p class="text-[15px] font-bold text-[#181926] dark:text-[#F4F5FA]">Belum Ada Transaksi</p>
+        <p class="text-[13px] text-[#7A7D8F] dark:text-[#9296AA]">Ketuk tombol + di tengah bawah untuk mulai mencatat pemasukan atau pengeluaran.</p>
+      </div>
+    `;
+
+  return `
+    <!-- 3-Option Pill Segmented Control -->
+    <div class="pill-seg-wrap grid-cols-3">
+      <button onclick="setTxFilter('all')" class="pill-seg-btn ${ui.txFilterType === 'all' ? 'active' : ''}">Semua</button>
+      <button onclick="setTxFilter('income')" class="pill-seg-btn ${ui.txFilterType === 'income' ? 'active' : ''}">Masuk</button>
+      <button onclick="setTxFilter('expense')" class="pill-seg-btn ${ui.txFilterType === 'expense' ? 'active' : ''}">Keluar</button>
+    </div>
+
+    ${ui.showTxSearch ? `
+      <div class="saku-card px-4 py-2.5 flex items-center gap-2.5">
+        <svg class="w-4 h-4 text-[#7A7D8F] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="tx-search-input"
+          type="text"
+          value="${escapeHtml(ui.txSearchQuery)}"
+          oninput="onTxSearchInput(this.value)"
+          placeholder="Cari catatan, kategori, atau dompet..."
+          class="w-full text-[14px] bg-transparent focus:outline-none text-[#181926] dark:text-[#F4F5FA]"
+        />
+        ${ui.txSearchQuery ? `<button onclick="onTxSearchInput('')" class="text-[12px] font-semibold text-[#5B5CE6]">Hapus</button>` : ''}
+      </div>
+    ` : ''}
+
+    ${activeWallet ? `
+      <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#5B5CE6]/10 border border-[#5B5CE6]/20">
+        <span class="text-[13px] font-semibold text-[#5B5CE6]">Dompet: ${escapeHtml(activeWallet.name)}</span>
+        <button onclick="clearWalletFilter()" class="text-[12px] font-bold text-[#5B5CE6] underline">Tampilkan Semua</button>
+      </div>
+    ` : ''}
+
+    <div class="space-y-4">
+      ${groupsHtml}
+    </div>
+  `;
+}
+
+function setTxFilter(type) {
+  ui.txFilterType = type;
+  render();
+}
+
+function toggleTxSearch() {
+  ui.showTxSearch = !ui.showTxSearch;
+  if (!ui.showTxSearch) ui.txSearchQuery = '';
+  render();
+  if (ui.showTxSearch) {
+    const input = document.getElementById('tx-search-input');
+    if (input) input.focus();
+  }
+}
+
+function onTxSearchInput(val) {
+  ui.txSearchQuery = val;
+  render();
+  const input = document.getElementById('tx-search-input');
+  if (input) {
+    input.focus();
+    input.setSelectionRange(val.length, val.length);
+  }
+}
+
+function clearWalletFilter() {
+  ui.selectedWalletId = null;
+  render();
+}
+
+// ==========================================
+// 10. TAB 3: ANGGARAN (SCREEN 3 REFERENCE)
+// ==========================================
+function renderAnggaran() {
+  const monthTx = getCurrentMonthTransactions().filter(t => t.type === 'expense');
+  const totalBudget = CATEGORIES.expense.reduce((sum, c) => sum + (Number(state.budgets[c.id]) || 0), 0);
+  const totalSpent = monthTx.reduce((sum, t) => sum + Number(t.amount), 0);
+  const totalPct = totalBudget > 0 ? Math.min(100, Math.round((totalSpent / totalBudget) * 100)) : 0;
+
+  const categoryCardsHtml = CATEGORIES.expense.map((cat, idx) => {
+    const limit = Number(state.budgets[cat.id]) || 0;
+    const spent = monthTx.filter(t => t.category === cat.id).reduce((s, t) => s + Number(t.amount), 0);
+    const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+    const barWidth = Math.min(100, pct);
+
+    let barColor = 'linear-gradient(90deg, #6EA8FE 0%, #5B5CE6 100%)';
+    if (pct >= 100) barColor = '#EF4444';
+    else if (pct >= 80) barColor = '#F59E0B';
+
+    return `
+      <button onclick="openEditBudgetModal('${cat.id}')" class="motion-tap w-full px-4 py-3.5 text-left flex items-center gap-3.5 ${idx < CATEGORIES.expense.length - 1 ? 'hairline-b' : ''}">
+        <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style="background-color: ${cat.bgLight}; color: ${cat.color};">
+          ${cat.icon}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[14px] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(cat.label)}</p>
+            <span class="text-[13px] font-bold tabular-nums ${pct >= 100 ? 'text-[#EF4444]' : 'text-[#181926] dark:text-[#F4F5FA]'} shrink-0">${pct}%</span>
+          </div>
+          <div class="mt-1.5 h-1.5 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300" style="width: ${barWidth}%; background: ${barColor};"></div>
+          </div>
+          <p class="text-[11px] text-[#7A7D8F] dark:text-[#9296AA] tabular-nums mt-1.5">
+            ${formatRupiah(spent)} / ${formatRupiah(limit)}
+          </p>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  return `
+    <!-- Monthly Budget Summary Card -->
+    <section class="saku-card p-5 space-y-3">
+      <div class="flex items-center justify-between text-[13px] font-medium text-[#7A7D8F] dark:text-[#9296AA]">
+        <span>Anggaran Bulanan</span>
+        <span>Terpakai</span>
+      </div>
+      <div class="flex items-baseline justify-between gap-2">
+        <p class="text-[24px] font-bold tracking-tight tabular-nums text-[#181926] dark:text-[#F4F5FA]">${formatRupiah(totalBudget)}</p>
+        <p class="text-[15px] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA]">${formatRupiah(totalSpent)}</p>
+      </div>
+      <div class="h-2.5 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+        <div class="h-full rounded-full transition-all duration-300" style="width: ${totalPct}%; background: linear-gradient(90deg, #6EA8FE 0%, #5B5CE6 100%);"></div>
+      </div>
+      <p class="text-[12px] font-medium text-[#7A7D8F] dark:text-[#9296AA]">${totalPct}% dari total anggaran bulan ini terpakai</p>
+    </section>
+
+    <!-- Categories List -->
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Kategori</h2>
+        <button onclick="openBudgetGuideModal()" class="text-[13px] font-semibold text-[#5B5CE6]">Atur Batas</button>
+      </div>
+      <div class="saku-card overflow-hidden">
+        ${categoryCardsHtml}
+      </div>
+    </section>
+  `;
+}
+
+function openEditBudgetModal(catId) {
+  const cat = CATEGORIES.expense.find(c => c.id === catId);
+  if (!cat) return;
+  const currentLimit = Number(state.budgets[catId]) || 0;
+
+  showModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-bold">Batas Anggaran ${escapeHtml(cat.label)}</h2>
+        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+      </div>
+      <div>
+        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1.5">Batas Maksimal per Bulan (Rp)</label>
+        <div class="saku-card px-4 py-3.5 flex items-center gap-2">
+          <span class="text-[16px] font-bold text-[#7A7D8F]">Rp</span>
+          <input
+            id="budget-limit-input"
+            type="text"
+            inputmode="numeric"
+            value="${formatInputDigits(currentLimit)}"
+            oninput="this.value = formatInputDigits(this.value)"
+            class="w-full text-[20px] font-bold tabular-nums bg-transparent focus:outline-none"
+          />
+        </div>
+      </div>
+      <button onclick="saveBudgetLimit('${cat.id}')" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">
+        Simpan Anggaran
+      </button>
+    </div>
+  `);
+}
+
+function saveBudgetLimit(catId) {
+  const input = document.getElementById('budget-limit-input');
+  const val = parseFormattedDigits(input ? input.value : '0');
+  state.budgets[catId] = val;
+  saveState(state);
+  closeModal();
+  render();
+  showToast('Batas anggaran diperbarui');
+}
+
+function openBudgetGuideModal() {
+  showModal(`
+    <div class="space-y-3 py-1">
+      <h2 class="text-[18px] font-bold">Cara Mengatur Anggaran</h2>
+      <p class="text-[14px] text-[#7A7D8F] dark:text-[#9296AA] leading-relaxed">
+        Ketuk kartu kategori mana saja di halaman Anggaran untuk menentukan batas pengeluaran maksimal bulan ini. Warna indikator otomatis berubah menjadi oranye saat mencapai 80% dan merah saat melewati batas.
+      </p>
+      <button onclick="closeModal()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[15px] mt-2">Mengerti</button>
+    </div>
+  `);
+}
+
+// ==========================================
+// 11. TAB 4: DOMPET, TARGET & PENGATURAN
+// ==========================================
+function renderDompet() {
+  const walletsListHtml = state.wallets.map((w, idx) => {
+    const st = WALLET_STYLES[w.styleIdx % WALLET_STYLES.length] || WALLET_STYLES[0];
+    return `
+      <div class="px-4 py-3.5 flex items-center justify-between gap-3 ${idx < state.wallets.length - 1 ? 'hairline-b' : ''}">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${st.bgLight}; color: ${st.color};">
+            ${st.icon}
+          </div>
+          <div class="min-w-0">
+            <p class="text-[14px] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(w.name)}</p>
+            <p class="text-[13px] font-semibold tabular-nums text-[#7A7D8F] dark:text-[#9296AA]">${formatRupiah(w.balance)}</p>
+          </div>
+        </div>
+        ${state.wallets.length > 1 ? `
+          <button onclick="deleteWallet('${w.id}')" aria-label="Hapus dompet" class="motion-tap px-2.5 py-1.5 rounded-xl text-[12px] font-semibold text-[#EF4444] bg-[#EF4444]/10">
+            Hapus
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+  const goalsListHtml = state.goals.length > 0
+    ? state.goals.map(g => {
+        const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
+        return `
+          <div class="saku-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[15px] font-bold text-[#181926] dark:text-[#F4F5FA]">${escapeHtml(g.name)}</p>
+                <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] tabular-nums mt-0.5">${formatRupiah(g.current)} / ${formatRupiah(g.target)}</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openAddGoalDepositModal('${g.id}')" class="motion-tap px-3 py-1.5 rounded-xl bg-[#5B5CE6] text-white text-[12px] font-bold">
+                  + Tabung
+                </button>
+                <button onclick="deleteGoal('${g.id}')" aria-label="Hapus target" class="motion-tap p-1.5 rounded-xl text-[#7A7D8F] hover:text-[#EF4444]">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="h-2 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+              <div class="h-full rounded-full bg-[#5B5CE6]" style="width: ${pct}%;"></div>
+            </div>
+            <p class="text-[11px] font-semibold text-[#5B5CE6]">${pct}% tercapai</p>
+          </div>
+        `;
+      }).join('')
+    : `
+      <div class="saku-card p-4 text-center">
+        <p class="text-[13px] text-[#7A7D8F] dark:text-[#9296AA]">Belum ada target tabungan. Ketuk + Target untuk mulai menabung.</p>
+      </div>
+    `;
+
+  return `
+    <!-- Profile Banner -->
+    <section class="saku-card p-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6EA8FE] to-[#5B5CE6] text-white font-bold text-[18px] flex items-center justify-center shrink-0">
+          ${escapeHtml((state.userName || 'S').charAt(0).toUpperCase())}
+        </div>
+        <div class="min-w-0">
+          <p class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(state.userName || 'Catatan Saku')}</p>
+          <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Penyimpanan Lokal HP Aktif</p>
+        </div>
+      </div>
+      <button onclick="openEditNameModal()" class="motion-tap px-3.5 py-2 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-[12px] font-bold text-[#181926] dark:text-[#F4F5FA] shrink-0">
+        Ubah Nama
+      </button>
+    </section>
+
+    <!-- Wallets Management -->
+    <section>
+      <div class="flex items-center justify-between px-0.5 mb-2">
+        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Daftar Dompet</h2>
+        <button onclick="openAddWalletModal()" class="text-[13px] font-bold text-[#5B5CE6]">+ Dompet Baru</button>
+      </div>
+      <div class="saku-card overflow-hidden">
+        ${walletsListHtml}
+      </div>
+    </section>
+
+    <!-- Savings Goals -->
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Target Tabungan</h2>
+        <button onclick="openAddGoalModal()" class="text-[13px] font-bold text-[#5B5CE6]">+ Target</button>
+      </div>
+      <div class="space-y-2.5">
+        ${goalsListHtml}
+      </div>
+    </section>
+
+    <!-- Install PWA on Phone -->
+    <section>
+      <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5 mb-2">Pasang Aplikasi di HP</h2>
+      <div class="saku-card p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[14px] font-bold text-[#181926] dark:text-[#F4F5FA]">Tambah ke Layar Utama</p>
+          <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] mt-0.5">Buka layar penuh tanpa bilah browser di iOS & Android</p>
+        </div>
+        <button onclick="openInstallGuideModal()" class="motion-tap px-4 py-2.5 rounded-xl bg-[#5B5CE6] text-white text-[13px] font-bold shrink-0">
+          Pasang
+        </button>
+      </div>
+    </section>
+
+    <!-- Data & Backup -->
+    <section>
+      <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5 mb-2">Cadangan & Pengaturan</h2>
+      <div class="saku-card overflow-hidden">
+        <button onclick="exportToCSV()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
+          <div>
+            <p class="text-[14px] font-bold text-[#5B5CE6]">Unduh Laporan CSV</p>
+            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Simpan semua catatan ke file Excel atau Sheets</p>
+          </div>
+          <svg class="w-5 h-5 text-[#5B5CE6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+        <button onclick="openStartFreshModal()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
+          <div>
+            <p class="text-[14px] font-bold text-[#181926] dark:text-[#F4F5FA]">Mulai Baru dari Nol</p>
+            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Hapus semua catatan dan mulai dengan saldo Rp 0</p>
+          </div>
+        </button>
+        <button onclick="openResetConfirmModal()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left">
+          <div>
+            <p class="text-[14px] font-bold text-[#EF4444]">Reset ke Data Contoh</p>
+            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Isi ulang dengan data simulasi awal</p>
+          </div>
+        </button>
+      </div>
+    </section>
+  `;
+}
+
+function openEditNameModal() {
+  showModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-bold">Ubah Nama Panggilan</h2>
+        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+      </div>
+      <div class="saku-card px-4 py-3.5">
+        <input
+          id="edit-username-input"
+          type="text"
+          value="${escapeHtml(state.userName || '')}"
+          placeholder="Masukkan nama panggilan"
+          class="w-full text-[16px] font-bold bg-transparent focus:outline-none"
+        />
+      </div>
+      <button onclick="saveUserName()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">Simpan Nama</button>
+    </div>
+  `);
+}
+
+function saveUserName() {
+  const input = document.getElementById('edit-username-input');
+  const name = (input ? input.value : '').trim();
+  if (!name) {
+    showToast('Nama tidak boleh kosong', true);
+    return;
+  }
+  state.userName = name;
+  saveState(state);
+  closeModal();
+  render();
+  showToast('Nama diperbarui');
+}
+
+function openAddWalletModal() {
+  showModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-bold">Tambah Dompet Baru</h2>
+        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+      </div>
+      <div>
+        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Nama Dompet / Bank</label>
+        <div class="saku-card px-4 py-3">
+          <input id="new-wallet-name" type="text" placeholder="Contoh: Bank Mandiri, OVO, Dana" class="w-full text-[15px] font-semibold bg-transparent focus:outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Saldo Awal (Rp)</label>
+        <div class="saku-card px-4 py-3 flex items-center gap-2">
+          <span class="text-[15px] font-bold text-[#7A7D8F]">Rp</span>
+          <input id="new-wallet-balance" type="text" inputmode="numeric" placeholder="0" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[18px] font-bold tabular-nums bg-transparent focus:outline-none" />
+        </div>
+      </div>
+      <button onclick="createNewWallet()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">Simpan Dompet</button>
+    </div>
+  `);
+}
+
+function createNewWallet() {
+  const nameEl = document.getElementById('new-wallet-name');
+  const balEl = document.getElementById('new-wallet-balance');
+  const name = (nameEl ? nameEl.value : '').trim();
+  if (!name) {
+    showToast('Isi nama dompet dulu', true);
+    return;
+  }
+  const balance = parseFormattedDigits(balEl ? balEl.value : '0');
+  const styleIdx = state.wallets.length % WALLET_STYLES.length;
+  state.wallets.push({
+    id: 'w-' + Date.now(),
+    name,
+    balance,
+    color: WALLET_STYLES[styleIdx].color,
+    styleIdx
+  });
+  saveState(state);
+  closeModal();
+  render();
+  showToast('Dompet ditambahkan');
+}
+
+function deleteWallet(walletId) {
+  if (state.wallets.length <= 1) return;
+  state.wallets = state.wallets.filter(w => w.id !== walletId);
+  if (ui.selectedWalletId === walletId) ui.selectedWalletId = null;
+  saveState(state);
+  render();
+  showToast('Dompet dihapus');
+}
+
+function openAddGoalModal() {
+  showModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-bold">Target Tabungan Baru</h2>
+        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+      </div>
+      <div>
+        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Nama Target</label>
+        <div class="saku-card px-4 py-3">
+          <input id="new-goal-name" type="text" placeholder="Contoh: Dana Darurat, Beli Laptop" class="w-full text-[15px] font-semibold bg-transparent focus:outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Nominal Target (Rp)</label>
+        <div class="saku-card px-4 py-3 flex items-center gap-2">
+          <span class="text-[15px] font-bold text-[#7A7D8F]">Rp</span>
+          <input id="new-goal-target" type="text" inputmode="numeric" placeholder="5.000.000" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[18px] font-bold tabular-nums bg-transparent focus:outline-none" />
+        </div>
+      </div>
+      <button onclick="createNewGoal()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">Simpan Target</button>
+    </div>
+  `);
+}
+
+function createNewGoal() {
+  const name = (document.getElementById('new-goal-name')?.value || '').trim();
+  const target = parseFormattedDigits(document.getElementById('new-goal-target')?.value || '0');
+  if (!name || target <= 0) {
+    showToast('Isi nama dan nominal target', true);
+    return;
+  }
+  state.goals.push({
+    id: 'g-' + Date.now(),
+    name,
+    target,
+    current: 0,
+    color: '#5B5CE6'
+  });
+  saveState(state);
+  closeModal();
+  render();
+  showToast('Target tabungan dibuat');
+}
+
+function openAddGoalDepositModal(goalId) {
+  const goal = state.goals.find(g => g.id === goalId);
+  if (!goal) return;
+  showModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-bold">Tabung ke ${escapeHtml(goal.name)}</h2>
+        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+      </div>
+      <div class="saku-card px-4 py-3.5 flex items-center gap-2">
+        <span class="text-[16px] font-bold text-[#7A7D8F]">Rp</span>
+        <input id="goal-deposit-input" type="text" inputmode="numeric" placeholder="100.000" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[20px] font-bold tabular-nums bg-transparent focus:outline-none" />
+      </div>
+      <button onclick="saveGoalDeposit('${goal.id}')" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">Tambah Tabungan</button>
+    </div>
+  `);
+}
+
+function saveGoalDeposit(goalId) {
+  const val = parseFormattedDigits(document.getElementById('goal-deposit-input')?.value || '0');
+  if (val <= 0) {
+    showToast('Masukkan nominal tabungan', true);
+    return;
+  }
+  const goal = state.goals.find(g => g.id === goalId);
+  if (goal) {
+    goal.current = (Number(goal.current) || 0) + val;
+    saveState(state);
+  }
+  closeModal();
+  render();
+  showToast('Tabungan ditambahkan');
+}
+
+function deleteGoal(goalId) {
+  state.goals = state.goals.filter(g => g.id !== goalId);
+  saveState(state);
+  render();
+  showToast('Target dihapus');
+}
+
+// ==========================================
+// 12. ADD / EDIT TRANSACTION MODAL
+// ==========================================
+let txDraft = {
+  editId: null,
+  type: 'expense',
+  amount: 0,
+  category: 'makan',
+  walletId: '',
+  toWalletId: '',
+  date: getIsoDateOffset(0),
+  note: ''
+};
+
+function openTransactionModal(editId = null) {
+  const defaultWallet = state.wallets[0]?.id || '';
+  const secondWallet = state.wallets[1]?.id || defaultWallet;
+
+  if (editId) {
+    const existing = state.transactions.find(t => t.id === editId);
+    if (existing) {
+      txDraft = {
+        editId: existing.id,
+        type: existing.type,
+        amount: Number(existing.amount) || 0,
+        category: existing.category || 'makan',
+        walletId: existing.walletId || defaultWallet,
+        toWalletId: existing.toWalletId || secondWallet,
+        date: existing.date || getIsoDateOffset(0),
+        note: existing.note || ''
+      };
+    }
+  } else {
+    txDraft = {
+      editId: null,
+      type: 'expense',
+      amount: 0,
+      category: 'makan',
+      walletId: defaultWallet,
+      toWalletId: secondWallet,
+      date: getIsoDateOffset(0),
+      note: ''
+    };
+  }
+
+  renderTransactionModalBody();
+}
+
+function renderTransactionModalBody() {
+  const isTransfer = txDraft.type === 'transfer';
+  const catList = txDraft.type === 'income' ? CATEGORIES.income : CATEGORIES.expense;
+  if (!isTransfer && !catList.some(c => c.id === txDraft.category)) {
+    txDraft.category = catList[0].id;
+  }
+
+  const amountFormatted = txDraft.amount > 0 ? formatInputDigits(txDraft.amount) : '';
+
+  const categoryGridHtml = !isTransfer
+    ? `
+      <div>
+        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-2">Kategori</label>
+        <div class="grid grid-cols-4 gap-2">
+          ${catList.map(c => {
+            const active = txDraft.category === c.id;
+            return `
+              <button type="button" onclick="setTxDraftCategory('${c.id}')" class="motion-tap p-2.5 rounded-2xl border text-center flex flex-col items-center gap-1.5 transition ${active ? 'border-[#5B5CE6] bg-[#5B5CE6]/10' : 'border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#232633]'}">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center" style="background-color: ${c.bgLight}; color: ${c.color};">
+                  ${c.icon}
+                </span>
+                <span class="text-[11px] font-semibold leading-tight truncate w-full">${escapeHtml(c.label.split(' ')[0])}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `
+    : '';
+
+  const walletOptionsHtml = state.wallets.map(w => `
+    <option value="${w.id}" ${txDraft.walletId === w.id ? 'selected' : ''}>${escapeHtml(w.name)} (${formatRupiah(w.balance, true)})</option>
+  `).join('');
+
+  const toWalletOptionsHtml = state.wallets.map(w => `
+    <option value="${w.id}" ${txDraft.toWalletId === w.id ? 'selected' : ''}>${escapeHtml(w.name)} (${formatRupiah(w.balance, true)})</option>
+  `).join('');
+
+  showModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-bold">${txDraft.editId ? 'Edit Transaksi' : 'Catat Transaksi'}</h2>
+        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Batal</button>
+      </div>
+
+      <!-- Type Segmented Control -->
+      <div class="pill-seg-wrap grid-cols-3">
+        <button type="button" onclick="setTxDraftType('expense')" class="pill-seg-btn ${txDraft.type === 'expense' ? 'active' : ''}">Pengeluaran</button>
+        <button type="button" onclick="setTxDraftType('income')" class="pill-seg-btn ${txDraft.type === 'income' ? 'active' : ''}">Pemasukan</button>
+        <button type="button" onclick="setTxDraftType('transfer')" class="pill-seg-btn ${txDraft.type === 'transfer' ? 'active' : ''}">Transfer</button>
+      </div>
+
+      <!-- Nominal Input -->
+      <div class="saku-card p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="text-[20px] font-bold text-[#7A7D8F]">Rp</span>
+          <input
+            id="tx-amount-input"
+            type="text"
+            inputmode="numeric"
+            value="${amountFormatted}"
+            oninput="onTxAmountInput(this)"
+            placeholder="0"
+            class="w-full text-[28px] font-bold tabular-nums bg-transparent focus:outline-none"
+          />
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+          <button type="button" onclick="addQuickAmount(10000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[12px] font-semibold shrink-0">+10rb</button>
+          <button type="button" onclick="addQuickAmount(25000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[12px] font-semibold shrink-0">+25rb</button>
+          <button type="button" onclick="addQuickAmount(50000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[12px] font-semibold shrink-0">+50rb</button>
+          <button type="button" onclick="addQuickAmount(100000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[12px] font-semibold shrink-0">+100rb</button>
+        </div>
+      </div>
+
+      ${categoryGridHtml}
+
+      <!-- Wallet & Date Selectors -->
+      <div class="grid ${isTransfer ? 'grid-cols-2' : 'grid-cols-2'} gap-2.5">
+        <div>
+          <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">${isTransfer ? 'Dari Dompet' : 'Dompet'}</label>
+          <select onchange="txDraft.walletId = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[13px] font-semibold focus:outline-none">
+            ${walletOptionsHtml}
+          </select>
+        </div>
+        ${isTransfer ? `
+          <div>
+            <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Ke Dompet</label>
+            <select onchange="txDraft.toWalletId = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[13px] font-semibold focus:outline-none">
+              ${toWalletOptionsHtml}
+            </select>
+          </div>
+        ` : `
+          <div>
+            <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Tanggal</label>
+            <input type="date" value="${txDraft.date}" onchange="txDraft.date = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[13px] font-semibold focus:outline-none" />
+          </div>
+        `}
+      </div>
+
+      ${isTransfer ? `
+        <div>
+          <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Tanggal</label>
+          <input type="date" value="${txDraft.date}" onchange="txDraft.date = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[13px] font-semibold focus:outline-none" />
+        </div>
+      ` : ''}
+
+      <!-- Note Input -->
+      <div>
+        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Catatan (Opsional)</label>
+        <div class="saku-card px-4 py-3">
+          <input
+            type="text"
+            value="${escapeHtml(txDraft.note)}"
+            oninput="txDraft.note = this.value"
+            placeholder="Contoh: Makan siang, Beli bensin, Gaji"
+            class="w-full text-[14px] font-medium bg-transparent focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <!-- Save & Delete Actions -->
+      <div class="pt-1 space-y-2.5">
+        <button type="button" onclick="saveTransactionDraft()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px] shadow-[0_8px_20px_rgba(91,92,230,0.34)]">
+          Simpan Transaksi
+        </button>
+        ${txDraft.editId ? `
+          <button type="button" onclick="deleteTransaction('${txDraft.editId}')" class="motion-tap w-full py-3 rounded-2xl bg-[#EF4444]/10 text-[#EF4444] font-bold text-[14px]">
+            Hapus Transaksi Ini
+          </button>
+        ` : ''}
+      </div>
+    </div>
+  `);
+}
+
+function setTxDraftType(type) {
+  txDraft.type = type;
+  renderTransactionModalBody();
+}
+
+function setTxDraftCategory(catId) {
+  txDraft.category = catId;
+  renderTransactionModalBody();
+}
+
+function onTxAmountInput(inputEl) {
+  txDraft.amount = parseFormattedDigits(inputEl.value);
+  inputEl.value = txDraft.amount > 0 ? formatInputDigits(txDraft.amount) : '';
+}
+
+function addQuickAmount(delta) {
+  txDraft.amount = (Number(txDraft.amount) || 0) + delta;
+  const inputEl = document.getElementById('tx-amount-input');
+  if (inputEl) inputEl.value = formatInputDigits(txDraft.amount);
+}
+
+function applyTransactionBalanceEffect(tx, multiplier = 1) {
+  const amt = (Number(tx.amount) || 0) * multiplier;
+  const fromWallet = state.wallets.find(w => w.id === tx.walletId);
+  if (tx.type === 'expense') {
+    if (fromWallet) fromWallet.balance -= amt;
+  } else if (tx.type === 'income') {
+    if (fromWallet) fromWallet.balance += amt;
+  } else if (tx.type === 'transfer') {
+    const toWallet = state.wallets.find(w => w.id === tx.toWalletId);
+    if (fromWallet) fromWallet.balance -= amt;
+    if (toWallet) toWallet.balance += amt;
+  }
+}
+
+function saveTransactionDraft() {
+  if (!txDraft.amount || txDraft.amount <= 0) {
+    showToast('Masukkan nominal transaksi dulu', true);
+    return;
+  }
+  if (txDraft.type === 'transfer' && txDraft.walletId === txDraft.toWalletId) {
+    showToast('Pilih dompet tujuan yang berbeda', true);
+    return;
+  }
+
+  if (txDraft.editId) {
+    const idx = state.transactions.findIndex(t => t.id === txDraft.editId);
+    if (idx !== -1) {
+      applyTransactionBalanceEffect(state.transactions[idx], -1);
+      const updated = {
+        id: txDraft.editId,
+        type: txDraft.type,
+        amount: txDraft.amount,
+        category: txDraft.type === 'transfer' ? 'transfer' : txDraft.category,
+        walletId: txDraft.walletId,
+        toWalletId: txDraft.type === 'transfer' ? txDraft.toWalletId : undefined,
+        date: txDraft.date || getIsoDateOffset(0),
+        note: txDraft.note.trim()
+      };
+      state.transactions[idx] = updated;
+      applyTransactionBalanceEffect(updated, 1);
+    }
+  } else {
+    const created = {
+      id: 'tx-' + Date.now(),
+      type: txDraft.type,
+      amount: txDraft.amount,
+      category: txDraft.type === 'transfer' ? 'transfer' : txDraft.category,
+      walletId: txDraft.walletId,
+      toWalletId: txDraft.type === 'transfer' ? txDraft.toWalletId : undefined,
+      date: txDraft.date || getIsoDateOffset(0),
+      note: txDraft.note.trim()
+    };
+    state.transactions.unshift(created);
+    applyTransactionBalanceEffect(created, 1);
+  }
+
+  saveState(state);
+  closeModal();
+  render();
+  showToast('Transaksi tersimpan');
+}
+
+function deleteTransaction(txId) {
+  const idx = state.transactions.findIndex(t => t.id === txId);
+  if (idx !== -1) {
+    applyTransactionBalanceEffect(state.transactions[idx], -1);
+    state.transactions.splice(idx, 1);
+    saveState(state);
+  }
+  closeModal();
+  render();
+  showToast('Transaksi dihapus');
+}
+
+// ==========================================
+// 13. RESET, FRESH START, CSV & PWA SETUP
+// ==========================================
+function openResetConfirmModal() {
+  showModal(`
+    <div class="text-center space-y-3 py-2">
+      <h2 class="text-[18px] font-bold">Reset ke Data Contoh?</h2>
+      <p class="text-[14px] text-[#7A7D8F] dark:text-[#9296AA]">Catatan saat ini akan diganti dengan data simulasi awal.</p>
+      <div class="pt-3 space-y-2.5">
+        <button onclick="executeResetDemo()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#EF4444] text-white font-bold text-[16px]">Ya, Reset Data</button>
+        <button onclick="closeModal()" class="motion-tap w-full py-3 rounded-2xl bg-black/[0.05] dark:bg-white/[0.1] font-semibold text-[15px]">Batal</button>
+      </div>
+    </div>
+  `);
+}
+
+function executeResetDemo() {
+  const keepName = state.userName && state.userName !== 'Catatan Saku' ? state.userName : 'Catatan Saku';
+  const def = getDefaultState();
+  def.userName = keepName;
+  saveState(def);
+  ui.selectedWalletId = null;
+  closeModal();
+  render();
+  showToast('Data demo dikembalikan');
+}
+
+function openStartFreshModal() {
+  showModal(`
+    <div class="text-center space-y-3 py-2">
+      <h2 class="text-[18px] font-bold">Mulai Baru dari Nol?</h2>
+      <p class="text-[14px] text-[#7A7D8F] dark:text-[#9296AA]">Semua riwayat transaksi dan target akan dikosongkan menjadi Rp 0 agar Anda bisa mulai mencatat keuangan pribadi dari awal.</p>
+      <div class="pt-3 space-y-2.5">
+        <button onclick="executeStartFresh()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">Ya, Kosongkan Sekarang</button>
+        <button onclick="closeModal()" class="motion-tap w-full py-3 rounded-2xl bg-black/[0.05] dark:bg-white/[0.1] font-semibold text-[15px]">Batal</button>
+      </div>
+    </div>
+  `);
+}
+
+function executeStartFresh() {
+  const keepName = state.userName && state.userName !== 'Catatan Saku' ? state.userName : 'Pengguna';
+  const fresh = getEmptyState(keepName, 'Dompet Utama', 0);
+  saveState(fresh);
+  ui.selectedWalletId = null;
+  closeModal();
+  render();
+  showToast('Catatan dikosongkan ke Rp 0');
+}
+
+
+function setupPWA() {
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+async function triggerNativeInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (choice && choice.outcome === 'accepted') {
+      closeModal();
+      showToast('Aplikasi Saku sedang dipasang');
+    }
+  }
+}
+
+function openInstallGuideModal() {
+  const canPrompt = Boolean(deferredInstallPrompt);
+  showModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-bold">Pasang Saku di Layar Utama</h2>
+        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+      </div>
+      ${canPrompt ? `
+        <button onclick="triggerNativeInstall()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[15px]">
+          Instal Sekarang ke HP
+        </button>
+      ` : ''}
+      <div class="saku-card p-4 space-y-2.5 text-[13px] leading-relaxed">
+        <p class="font-bold text-[#181926] dark:text-[#F4F5FA]">1. iPhone / iPad (Safari)</p>
+        <p class="text-[#7A7D8F] dark:text-[#9296AA]">Buka halaman ini di Safari, ketuk ikon <strong>Bagikan (Share)</strong> di bawah layar, lalu pilih <strong>Tambah ke Layar Utama</strong>.</p>
+      </div>
+      <div class="saku-card p-4 space-y-2.5 text-[13px] leading-relaxed">
+        <p class="font-bold text-[#181926] dark:text-[#F4F5FA]">2. Android (Google Chrome)</p>
+        <p class="text-[#7A7D8F] dark:text-[#9296AA]">Ketuk menu <strong>titik tiga (⋮)</strong> di pojok kanan atas Chrome, lalu pilih <strong>Instal Aplikasi</strong> atau <strong>Tambahkan ke Layar Utama</strong>.</p>
+      </div>
+    </div>
+  `);
+}
+
+// ==========================================
+// 14. FIRST-TIME WELCOME SETUP (ONBOARDING)
+// ==========================================
+let onboardDraft = {
+  name: '',
+  mode: 'zero',
+  walletName: 'Dompet Utama',
+  initialBalance: 0
+};
+
+function renderOnboarding() {
+  const overlay = document.getElementById('onboarding-overlay');
+  if (!overlay) return;
+  overlay.classList.remove('hidden');
+
+  const initFormatted = onboardDraft.initialBalance > 0 ? formatInputDigits(onboardDraft.initialBalance) : '';
+
+  overlay.innerHTML = `
+    <div class="space-y-6 pt-2">
+      <!-- Brand Icon & Intro -->
+      <div class="space-y-3">
+        <div class="w-16 h-16 rounded-[22px] bg-gradient-to-br from-[#6EA8FE] via-[#5B5CE6] to-[#7A6FF0] shadow-[0_12px_28px_rgba(91,92,230,0.32)] flex items-center justify-center text-white">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+            <circle cx="17" cy="14.5" r="1.2" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-[26px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Selamat Datang di Saku</h1>
+          <p class="text-[14px] text-[#7A7D8F] dark:text-[#9296AA] mt-1 leading-relaxed">
+            Catat pemasukan dan pengeluaran harian secara manual. Semua data tersimpan lokal dan aman di HP Anda.
+          </p>
+        </div>
+      </div>
+
+      <!-- Step 1: Name Input -->
+      <div class="space-y-2">
+        <label for="onboard-name-input" class="block text-[13px] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5">
+          Nama Panggilan Anda
+        </label>
+        <div class="saku-card px-4 py-3.5">
+          <input
+            id="onboard-name-input"
+            type="text"
+            value="${escapeHtml(onboardDraft.name)}"
+            oninput="onboardDraft.name = this.value"
+            placeholder="Contoh: Raka, Dina, Budi"
+            class="w-full text-[15px] font-semibold bg-transparent text-[#181926] dark:text-[#F4F5FA] placeholder-[#7A7D8F]/70 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <!-- Step 2: Start Mode Choice -->
+      <div class="space-y-2.5">
+        <label class="block text-[13px] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5">
+          Pilih Cara Mulai
+        </label>
+
+        <!-- Option A: Start from Zero -->
+        <div onclick="setOnboardMode('zero')" class="motion-tap saku-card p-4 cursor-pointer transition ${onboardDraft.mode === 'zero' ? 'ring-2 ring-[#5B5CE6] bg-[#5B5CE6]/[0.03]' : ''}">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[15px] font-bold text-[#181926] dark:text-[#F4F5FA]">Mulai dari Nol (Catatan Baru)</p>
+              <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] mt-0.5">Siapkan dompet utama Anda dan mulai catat transaksi secara mandiri.</p>
+            </div>
+            <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${onboardDraft.mode === 'zero' ? 'border-[#5B5CE6]' : 'border-[#7A7D8F]/40'}">
+              ${onboardDraft.mode === 'zero' ? '<span class="w-2.5 h-2.5 rounded-full bg-[#5B5CE6]"></span>' : ''}
+            </span>
+          </div>
+
+          ${onboardDraft.mode === 'zero' ? `
+            <div onclick="event.stopPropagation()" class="mt-3.5 pt-3.5 hairline-t grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-[#7A7D8F] mb-1">Nama Dompet Utama</label>
+                <input
+                  type="text"
+                  value="${escapeHtml(onboardDraft.walletName)}"
+                  oninput="onboardDraft.walletName = this.value"
+                  placeholder="Dompet Utama"
+                  class="w-full px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] text-[13px] font-semibold focus:outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-[#7A7D8F] mb-1">Saldo Awal (Rp)</label>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  value="${initFormatted}"
+                  oninput="onboardDraft.initialBalance = parseFormattedDigits(this.value); this.value = onboardDraft.initialBalance > 0 ? formatInputDigits(onboardDraft.initialBalance) : '';"
+                  placeholder="0"
+                  class="w-full px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] text-[13px] font-bold tabular-nums focus:outline-none"
+                />
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- Option B: Demo Data -->
+        <div onclick="setOnboardMode('demo')" class="motion-tap saku-card p-4 cursor-pointer transition ${onboardDraft.mode === 'demo' ? 'ring-2 ring-[#5B5CE6] bg-[#5B5CE6]/[0.03]' : ''}">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[15px] font-bold text-[#181926] dark:text-[#F4F5FA]">Pakai Data Contoh</p>
+              <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] mt-0.5">Terisi contoh transaksi & anggaran untuk melihat tampilan grafik langsung.</p>
+            </div>
+            <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${onboardDraft.mode === 'demo' ? 'border-[#5B5CE6]' : 'border-[#7A7D8F]/40'}">
+              ${onboardDraft.mode === 'demo' ? '<span class="w-2.5 h-2.5 rounded-full bg-[#5B5CE6]"></span>' : ''}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit CTA -->
+    <div class="pt-6 space-y-2.5">
+      <button onclick="completeOnboarding()" class="motion-tap w-full py-4 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px] shadow-[0_10px_24px_rgba(91,92,230,0.34)]">
+        Mulai Gunakan Saku
+      </button>
+      <p class="text-[11px] text-center text-[#7A7D8F] dark:text-[#9296AA]">
+        Pencatatan dilakukan manual tanpa menautkan rekening bank.
+      </p>
+    </div>
+  `;
+
+  bindTactilePress(overlay);
+}
+
+function setOnboardMode(mode) {
+  onboardDraft.mode = mode;
+  renderOnboarding();
+}
+
+function completeOnboarding() {
+  const cleanName = onboardDraft.name.trim();
+  if (!cleanName) {
+    showToast('Isi nama panggilan Anda dulu', true);
+    const input = document.getElementById('onboard-name-input');
+    if (input) input.focus();
+    return;
+  }
+
+  if (onboardDraft.mode === 'zero') {
+    const wName = onboardDraft.walletName.trim() || 'Dompet Utama';
+    saveState(getEmptyState(cleanName, wName, onboardDraft.initialBalance));
+  } else {
+    const demo = getDefaultState();
+    demo.userName = cleanName;
+    saveState(demo);
+  }
+
+  prefs.onboarded = true;
+  savePrefs();
+
+  const overlay = document.getElementById('onboarding-overlay');
+  if (overlay) {
+    runSpring(overlay, { opacity: [1, 0], transform: ['translateY(0px)', 'translateY(16px)'] }, { stiffness: 380, damping: 32, mass: 0.85 });
+    setTimeout(() => {
+      overlay.classList.add('hidden');
+    }, 240);
+  }
+
+  switchTab('beranda');
+  showToast(`Halo, ${cleanName}!`);
+}
+
+// Expose handlers to window for dynamic template event attributes
+Object.assign(window, {
+  addQuickAmount,
+  clearWalletFilter,
+  closeModal,
+  completeOnboarding,
+  createNewGoal,
+  createNewWallet,
+  deleteGoal,
+  deleteTransaction,
+  deleteWallet,
+  executeResetDemo,
+  executeStartFresh,
+  exportToCSV,
+  onTxAmountInput,
+  onTxSearchInput,
+  openAddGoalDepositModal,
+  openAddGoalModal,
+  openAddWalletModal,
+  openBudgetGuideModal,
+  openEditBudgetModal,
+  openEditNameModal,
+  openInstallGuideModal,
+  openResetConfirmModal,
+  openStartFreshModal,
+  openTransactionModal,
+  openWalletFilter,
+  saveBudgetLimit,
+  saveGoalDeposit,
+  saveTransactionDraft,
+  saveUserName,
+  setOnboardMode,
+  setTxDraftCategory,
+  setTxDraftType,
+  setTxFilter,
+  switchTab,
+  toggleDonutSlice,
+  toggleHideBalances,
+  toggleOverviewType,
+  toggleTheme,
+  toggleTxSearch,
+  triggerNativeInstall,
+  formatInputDigits
+});
+
+// ==========================================
+// 15. INITIALIZATION
+// ==========================================
+function initApp() {
+  applyTheme();
+  setupPWA();
+  setupSheetSwipeDismiss();
+  bindTactilePress(document);
+  switchTab('beranda');
+  if (!prefs.onboarded) {
+    renderOnboarding();
+  }
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}

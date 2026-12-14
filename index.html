@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Saku" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta id="meta-theme-color" name="theme-color" content="#F4F5FA" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png" />
+  <title>Saku, Catatan Keuangan Pribadi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              indigo: '#5B5CE6',
+              indigoDark: '#4849C9',
+              sky: '#6EA8FE',
+              lavender: '#F4F5FA'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Feedback Toast -->
+    <div id="toast" role="status" aria-live="polite" class="ios-toast fixed top-5 left-1/2 z-50 px-4 py-2.5 rounded-full bg-[#181926]/95 dark:bg-[#F4F5FA]/95 text-white dark:text-[#181926] text-[13px] font-medium shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <span id="toast-icon" class="w-2 h-2 rounded-full bg-[#34C759]"></span>
+      <span id="toast-text">Tersimpan</span>
+    </div>
+
+    <!-- Dynamic Top Header -->
+    <header id="app-header" class="ios-glass-header sticky top-0 z-20 px-5 pt-4 pb-2.5 shrink-0">
+      <!-- Rendered dynamically per active tab -->
+    </header>
+
+    <!-- Scrollable Main Viewport -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar px-5 pt-2 pb-28 space-y-5">
+      <!-- Dynamic View Content -->
+    </main>
+
+    <!-- 5-Slot Bottom Navigation Bar -->
+    <nav aria-label="Navigasi utama" class="ios-glass-tabbar sticky bottom-0 z-20 px-2 pt-2 grid grid-cols-5 items-center shrink-0">
+      <button onclick="switchTab('beranda')" id="nav-beranda" aria-current="page" class="motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#5B5CE6] transition-colors">
+        <svg aria-hidden="true" class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9.5L12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20V9.5z"></path>
+          <path d="M9 21.5V13h6v8.5"></path>
+        </svg>
+        <span class="text-[11px] font-semibold">Beranda</span>
+      </button>
+
+      <button onclick="switchTab('transaksi')" id="nav-transaksi" class="motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#7A7D8F] dark:text-[#9296AA] transition-colors">
+        <svg aria-hidden="true" class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+          <line x1="7" y1="9" x2="17" y2="9"></line>
+          <line x1="7" y1="13" x2="13" y2="13"></line>
+        </svg>
+        <span class="text-[11px] font-medium">Transaksi</span>
+      </button>
+
+      <div class="flex items-center justify-center">
+        <button id="btn-fab-add" onclick="openTransactionModal()" aria-label="Catat transaksi baru" class="motion-tap w-11 h-11 rounded-full fab-add-btn text-white flex items-center justify-center">
+          <svg aria-hidden="true" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+
+      <button onclick="switchTab('anggaran')" id="nav-anggaran" class="motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#7A7D8F] dark:text-[#9296AA] transition-colors">
+        <svg aria-hidden="true" class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+          <path d="M9 12l2 2 4-4"></path>
+          <line x1="8" y1="7" x2="16" y2="7"></line>
+        </svg>
+        <span class="text-[11px] font-medium">Anggaran</span>
+      </button>
+
+      <button onclick="switchTab('dompet')" id="nav-dompet" class="motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#7A7D8F] dark:text-[#9296AA] transition-colors">
+        <svg aria-hidden="true" class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span class="text-[11px] font-medium">Dompet</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Sheet Modal Backdrop & Panel -->
+    <div id="modal-backdrop" role="dialog" aria-modal="true" aria-label="Modal Saku" onclick="closeModal()" class="sheet-backdrop fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] flex items-end justify-center">
+      <div id="modal-panel" onclick="event.stopPropagation()" class="sheet-panel w-full max-w-[430px] bg-[#F4F5FA] dark:bg-[#181A22] rounded-t-[28px] max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
+        <div id="modal-drag-handle" class="pt-3 pb-2 flex justify-center shrink-0 cursor-grab active:cursor-grabbing touch-none">
+          <div class="w-10 h-1.5 rounded-full bg-black/20 dark:bg-white/25"></div>
+        </div>
+        <div id="modal-body" class="overflow-y-auto no-scrollbar px-5 pb-8 pt-1"></div>
+      </div>
+    </div>
+
+    <!-- First-Time Welcome Setup Overlay -->
+    <div id="onboarding-overlay" class="hidden absolute inset-0 z-30 bg-[#F4F5FA] dark:bg-[#0E0F14] flex flex-col justify-between px-6 py-8 overflow-y-auto no-scrollbar">
+      <!-- Rendered dynamically on first launch -->
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
