@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saku-app-v7';
+const CACHE_NAME = 'saku-app-v8';
 
 const APP_SHELL_ASSETS = [
   './',
