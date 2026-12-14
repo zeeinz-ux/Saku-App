@@ -35,6 +35,17 @@ import {
 
 let deferredInstallPrompt = null;
 
+const nowDate = new Date();
+
+const MONTH_NAMES_ID = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+];
+const MONTH_SHORT_ID = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+  'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'
+];
+
 const ui = {
   activeTab: 'beranda',
   selectedWalletId: null,
@@ -42,7 +53,14 @@ const ui = {
   txSearchQuery: '',
   showTxSearch: false,
   overviewType: 'expense',
-  activeDonutIdx: null
+  overviewChartView: 'donut',
+  activeDonutIdx: null,
+  periodMode: 'month',
+  periodYear: nowDate.getFullYear(),
+  periodMonth: nowDate.getMonth() + 1,
+  txPeriodMode: 'all',
+  txPeriodYear: nowDate.getFullYear(),
+  txPeriodMonth: nowDate.getMonth() + 1
 };
 
 // 6. THEME, PRIVACY & NAVIGATION
@@ -365,11 +383,205 @@ function renderHeader() {
 // ==========================================
 // 8. TAB 1: BERANDA (SCREEN 1 REFERENCE)
 // ==========================================
+function getPeriodConfig(scope) {
+  if (scope === 'tx') {
+    return {
+      mode: ui.txPeriodMode,
+      year: ui.txPeriodYear,
+      month: ui.txPeriodMonth
+    };
+  }
+  return {
+    mode: ui.periodMode,
+    year: ui.periodYear,
+    month: ui.periodMonth
+  };
+}
+
+function getPeriodTransactions(scope = 'overview') {
+  const cfg = getPeriodConfig(scope);
+  if (cfg.mode === 'all') return [...state.transactions];
+  if (cfg.mode === 'year') {
+    const prefix = `${cfg.year}-`;
+    return state.transactions.filter(t => String(t.date || '').startsWith(prefix));
+  }
+  const mm = String(cfg.month).padStart(2, '0');
+  const prefix = `${cfg.year}-${mm}`;
+  return state.transactions.filter(t => String(t.date || '').startsWith(prefix));
+}
+
+function formatPeriodLabel(scope = 'overview', short = false) {
+  const cfg = getPeriodConfig(scope);
+  if (cfg.mode === 'all') return short ? 'Semua' : 'Semua Waktu';
+  if (cfg.mode === 'year') return `Tahun ${cfg.year}`;
+  const mName = short ? MONTH_SHORT_ID[cfg.month - 1] : MONTH_NAMES_ID[cfg.month - 1];
+  return `${mName} ${cfg.year}`;
+}
+
+function buildSmoothCurvePath(points) {
+  if (!points.length) return '';
+  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i];
+    const p1 = points[i + 1];
+    const midX = ((p0.x + p1.x) / 2).toFixed(1);
+    d += ` C ${midX} ${p0.y.toFixed(1)}, ${midX} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+function renderTrendChartHtml(periodTx, targetType) {
+  const cfg = getPeriodConfig('overview');
+  const isIncome = targetType === 'income';
+  const strokeColor = isIncome ? '#10B981' : '#5B5CE6';
+  const gradId = isIncome ? 'sakuTrendGradIn' : 'sakuTrendGradOut';
+  const filtered = periodTx.filter(t => t.type === targetType);
+
+  let buckets = [];
+  if (cfg.mode === 'month') {
+    const daysInMonth = new Date(cfg.year, cfg.month, 0).getDate();
+    const dailyTotals = Array(daysInMonth).fill(0);
+    filtered.forEach(t => {
+      const day = parseInt(String(t.date || '').slice(8, 10), 10);
+      if (day >= 1 && day <= daysInMonth) {
+        dailyTotals[day - 1] += Number(t.amount) || 0;
+      }
+    });
+    buckets = dailyTotals.map((val, idx) => ({
+      label: `${idx + 1} ${MONTH_SHORT_ID[cfg.month - 1]}`,
+      shortLabel: idx === 0 || idx === Math.floor(daysInMonth / 2) || idx === daysInMonth - 1 ? String(idx + 1) : '',
+      val
+    }));
+  } else if (cfg.mode === 'year') {
+    const monthlyTotals = Array(12).fill(0);
+    filtered.forEach(t => {
+      const m = parseInt(String(t.date || '').slice(5, 7), 10);
+      if (m >= 1 && m <= 12) {
+        monthlyTotals[m - 1] += Number(t.amount) || 0;
+      }
+    });
+    buckets = monthlyTotals.map((val, idx) => ({
+      label: `${MONTH_NAMES_ID[idx]} ${cfg.year}`,
+      shortLabel: idx % 2 === 0 ? MONTH_SHORT_ID[idx] : '',
+      val
+    }));
+  } else {
+    // Mode Semua Waktu: 6 bulan terakhir atau rentang bulan transaksi yang ada
+    const mapByMonth = new Map();
+    filtered.forEach(t => {
+      const ym = String(t.date || '').slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(ym)) {
+        mapByMonth.set(ym, (mapByMonth.get(ym) || 0) + (Number(t.amount) || 0));
+      }
+    });
+    const sortedKeys = [...mapByMonth.keys()].sort().slice(-12);
+    if (sortedKeys.length === 0) {
+      buckets = MONTH_SHORT_ID.slice(0, 6).map(m => ({ label: m, shortLabel: m, val: 0 }));
+    } else {
+      buckets = sortedKeys.map(ym => {
+        const y = ym.slice(0, 4);
+        const mIdx = Math.max(0, Math.min(11, parseInt(ym.slice(5, 7), 10) - 1));
+        return {
+          label: `${MONTH_SHORT_ID[mIdx]} ${y}`,
+          shortLabel: MONTH_SHORT_ID[mIdx],
+          val: mapByMonth.get(ym) || 0
+        };
+      });
+    }
+  }
+
+  const total = buckets.reduce((s, b) => s + b.val, 0);
+  const nonZeroCount = buckets.filter(b => b.val > 0).length;
+  const avg = buckets.length > 0 ? Math.round(total / buckets.length) : 0;
+  let peak = buckets[0] || { label: '-', val: 0 };
+  buckets.forEach(b => {
+    if (b.val > peak.val) peak = b;
+  });
+
+  if (nonZeroCount === 0) {
+    return `
+      <div class="py-6 text-center space-y-1">
+        <p class="text-[0.8125rem] font-semibold text-[#181926] dark:text-[#F4F5FA]">Belum Ada Data Kurva</p>
+        <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA]">Belum ada catatan ${isIncome ? 'pemasukan' : 'pengeluaran'} pada periode ${escapeHtml(formatPeriodLabel('overview'))}.</p>
+      </div>
+    `;
+  }
+
+  const W = 300;
+  const H = 112;
+  const padX = 10;
+  const padTop = 14;
+  const padBottom = 14;
+  const usableW = W - padX * 2;
+  const usableH = H - padTop - padBottom;
+  const maxVal = Math.max(...buckets.map(b => b.val), 1);
+
+  const points = buckets.map((b, i) => {
+    const x = buckets.length === 1 ? W / 2 : padX + (i / (buckets.length - 1)) * usableW;
+    const y = padTop + usableH - (b.val / maxVal) * usableH;
+    return { x, y, ...b };
+  });
+
+  const linePath = buildSmoothCurvePath(points);
+  const firstPt = points[0];
+  const lastPt = points[points.length - 1];
+  const areaPath = `${linePath} L ${lastPt.x.toFixed(1)} ${(H - padBottom).toFixed(1)} L ${firstPt.x.toFixed(1)} ${(H - padBottom).toFixed(1)} Z`;
+
+  const peakPt = points.reduce((best, p) => (p.val > best.val ? p : best), points[0]);
+  const xLabelsHtml = points
+    .filter(p => p.shortLabel)
+    .map(p => {
+      const leftPct = Math.max(4, Math.min(96, (p.x / W) * 100));
+      return `<span class="absolute -translate-x-1/2 text-[0.625rem] font-medium text-[#7A7D8F] dark:text-[#9296AA] tabular-nums" style="left: ${leftPct.toFixed(1)}%;">${escapeHtml(p.shortLabel)}</span>`;
+    })
+    .join('');
+
+  return `
+    <div class="space-y-3">
+      <div class="relative w-full">
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-[116px] overflow-visible" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.34"></stop>
+              <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"></stop>
+            </linearGradient>
+          </defs>
+          <line x1="${padX}" y1="${padTop}" x2="${W - padX}" y2="${padTop}" stroke="currentColor" class="text-black/[0.06] dark:text-white/[0.08]" stroke-dasharray="3 3" stroke-width="1"></line>
+          <line x1="${padX}" y1="${(padTop + usableH / 2).toFixed(1)}" x2="${W - padX}" y2="${(padTop + usableH / 2).toFixed(1)}" stroke="currentColor" class="text-black/[0.06] dark:text-white/[0.08]" stroke-dasharray="3 3" stroke-width="1"></line>
+          <line x1="${padX}" y1="${H - padBottom}" x2="${W - padX}" y2="${H - padBottom}" stroke="currentColor" class="text-black/[0.08] dark:text-white/[0.10]" stroke-width="1"></line>
+          <path d="${areaPath}" fill="url(#${gradId})"></path>
+          <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="${peakPt.x.toFixed(1)}" cy="${peakPt.y.toFixed(1)}" r="4" fill="${strokeColor}" stroke="#FFFFFF" stroke-width="1.8"></circle>
+        </svg>
+        <div class="relative h-4 mt-0.5">
+          ${xLabelsHtml}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08] text-center">
+        <div>
+          <p class="text-[0.625rem] font-medium text-[#7A7D8F] dark:text-[#9296AA]">Total</p>
+          <p class="text-[0.75rem] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA] mt-0.5">${formatCompactRupiah(total)}</p>
+        </div>
+        <div>
+          <p class="text-[0.625rem] font-medium text-[#7A7D8F] dark:text-[#9296AA]">Rata-rata</p>
+          <p class="text-[0.75rem] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA] mt-0.5">${formatCompactRupiah(avg)}</p>
+        </div>
+        <div>
+          <p class="text-[0.625rem] font-medium text-[#7A7D8F] dark:text-[#9296AA]">Puncak (${escapeHtml(peak.label)})</p>
+          <p class="text-[0.75rem] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA] mt-0.5">${formatCompactRupiah(peak.val)}</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderBeranda() {
   const totalBalance = state.wallets.reduce((sum, w) => sum + (Number(w.balance) || 0), 0);
-  const monthTx = getCurrentMonthTransactions();
-  const monthIncome = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
-  const monthExpense = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+  const periodTx = getPeriodTransactions('overview');
+  const monthIncome = periodTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+  const monthExpense = periodTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
 
   const eyeIcon = prefs.hideBalances
     ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>'
@@ -397,7 +609,7 @@ function renderBeranda() {
 
   // Donut Overview Computation
   const targetType = ui.overviewType;
-  const filteredOverviewTx = monthTx.filter(t => t.type === targetType);
+  const filteredOverviewTx = periodTx.filter(t => t.type === targetType);
   const totalOverview = filteredOverviewTx.reduce((s, t) => s + Number(t.amount), 0);
   const catList = targetType === 'income' ? CATEGORIES.income : CATEGORIES.expense;
 
@@ -455,7 +667,26 @@ function renderBeranda() {
           </button>
         `;
       }).join('')
-    : `<p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA] leading-relaxed">Belum ada catatan ${targetType === 'expense' ? 'pengeluaran' : 'pemasukan'} di bulan ini.</p>`;
+    : `<p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA] leading-relaxed">Belum ada catatan ${targetType === 'expense' ? 'pengeluaran' : 'pemasukan'} pada periode ${escapeHtml(formatPeriodLabel('overview'))}.</p>`;
+
+  const overviewCardBody = ui.overviewChartView === 'trend'
+    ? renderTrendChartHtml(periodTx, targetType)
+    : `
+      <div class="flex items-center gap-4">
+        <div class="relative w-[108px] h-[108px] shrink-0 flex items-center justify-center">
+          <svg class="w-[108px] h-[108px] -rotate-90" viewBox="0 0 108 108">
+            ${donutSegmentsHtml}
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2 pointer-events-none">
+            <span class="text-[0.75rem] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA] leading-tight">${centerAmount}</span>
+            <span class="text-[0.625rem] font-medium text-[#7A7D8F] dark:text-[#9296AA] truncate max-w-[72px] mt-0.5">${escapeHtml(centerLabel)}</span>
+          </div>
+        </div>
+        <div class="flex-1 min-w-0 space-y-0.5">
+          ${legendHtml}
+        </div>
+      </div>
+    `;
 
   return `
     <!-- Hero Balance Card -->
@@ -500,30 +731,31 @@ function renderBeranda() {
       </div>
     </section>
 
-    <!-- Spending Overview Donut Card -->
+    <!-- Spending Overview Card (Donut & Trend Curve + Period Filter) -->
     <section>
-      <div class="flex items-center justify-between px-0.5 mb-2.5">
-        <h2 class="text-[1rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Ringkasan Bulan Ini</h2>
-        <button onclick="toggleOverviewType()" class="motion-tap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] text-[0.75rem] font-semibold text-[#181926] dark:text-[#F4F5FA]">
+      <div class="flex items-center justify-between gap-2 px-0.5 mb-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 class="text-[1rem] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">Ringkasan</h2>
+          <button onclick="openPeriodPickerModal('overview')" class="motion-tap inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 dark:bg-[#181A22]/80 border border-black/[0.06] dark:border-white/[0.08] text-[0.75rem] font-semibold text-[#5B5CE6] shrink-0">
+            <span>${escapeHtml(formatPeriodLabel('overview', true))}</span>
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
+        <button onclick="toggleOverviewType()" class="motion-tap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] text-[0.75rem] font-semibold text-[#181926] dark:text-[#F4F5FA] shrink-0">
           <span>${targetType === 'expense' ? 'Pengeluaran' : 'Pemasukan'}</span>
           <svg class="w-3.5 h-3.5 text-[#7A7D8F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
       </div>
-      <div class="saku-card p-4 flex items-center gap-4">
-        <div class="relative w-[108px] h-[108px] shrink-0 flex items-center justify-center">
-          <svg class="w-[108px] h-[108px] -rotate-90" viewBox="0 0 108 108">
-            ${donutSegmentsHtml}
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2 pointer-events-none">
-            <span class="text-[0.75rem] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA] leading-tight">${centerAmount}</span>
-            <span class="text-[0.625rem] font-medium text-[#7A7D8F] dark:text-[#9296AA] truncate max-w-[72px] mt-0.5">${escapeHtml(centerLabel)}</span>
-          </div>
+      <div class="saku-card p-4 space-y-3.5">
+        <div class="pill-seg-wrap grid-cols-2">
+          <button onclick="setOverviewChartView('donut')" class="pill-seg-btn ${ui.overviewChartView === 'donut' ? 'active' : ''}">Kategori</button>
+          <button onclick="setOverviewChartView('trend')" class="pill-seg-btn ${ui.overviewChartView === 'trend' ? 'active' : ''}">Kurva Tren</button>
         </div>
-        <div class="flex-1 min-w-0 space-y-0.5">
-          ${legendHtml}
-        </div>
+        ${overviewCardBody}
       </div>
     </section>
   `;
@@ -541,16 +773,137 @@ function toggleOverviewType() {
   render();
 }
 
+function setOverviewChartView(view) {
+  ui.overviewChartView = view === 'trend' ? 'trend' : 'donut';
+  render();
+}
+
 function toggleDonutSlice(idx) {
   ui.activeDonutIdx = ui.activeDonutIdx === idx ? null : idx;
   render();
+}
+
+let pickerDraft = { scope: 'overview', mode: 'month', year: nowDate.getFullYear(), month: nowDate.getMonth() + 1 };
+
+function openPeriodPickerModal(scope = 'overview') {
+  const cfg = getPeriodConfig(scope);
+  pickerDraft = {
+    scope,
+    mode: cfg.mode,
+    year: cfg.year,
+    month: cfg.month
+  };
+  renderPeriodPickerModal();
+}
+
+function renderPeriodPickerModal() {
+  const isMonthMode = pickerDraft.mode === 'month';
+  const isYearMode = pickerDraft.mode === 'year';
+  const isAllMode = pickerDraft.mode === 'all';
+
+  const monthsGridHtml = MONTH_SHORT_ID.map((mLabel, idx) => {
+    const mNum = idx + 1;
+    const isSelected = isMonthMode && pickerDraft.month === mNum;
+    return `
+      <button type="button" onclick="pickPeriodMonth(${mNum})" class="motion-tap py-2.5 rounded-xl text-[0.8125rem] font-semibold transition ${isSelected ? 'bg-[#5B5CE6] text-white' : 'bg-black/[0.04] dark:bg-white/[0.06] text-[#181926] dark:text-[#F4F5FA]'}">
+        ${mLabel}
+      </button>
+    `;
+  }).join('');
+
+  showModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[1.125rem] font-bold">Filter Bulan & Tahun</h2>
+        <button type="button" onclick="closeModal()" aria-label="Tutup" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="pill-seg-wrap grid-cols-3">
+        <button type="button" onclick="setPickerMode('month')" class="pill-seg-btn ${isMonthMode ? 'active' : ''}">Per Bulan</button>
+        <button type="button" onclick="setPickerMode('year')" class="pill-seg-btn ${isYearMode ? 'active' : ''}">Per Tahun</button>
+        <button type="button" onclick="pickPeriodAll()" class="pill-seg-btn ${isAllMode ? 'active' : ''}">Semua</button>
+      </div>
+
+      ${!isAllMode ? `
+        <div class="saku-card px-4 py-2.5 flex items-center justify-between">
+          <button type="button" onclick="shiftPickerYear(-1)" aria-label="Tahun sebelumnya" class="motion-tap w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.08] flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <span class="text-[1rem] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA]">${pickerDraft.year}</span>
+          <button type="button" onclick="shiftPickerYear(1)" aria-label="Tahun berikutnya" class="motion-tap w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.08] flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      ` : ''}
+
+      ${isMonthMode ? `<div class="grid grid-cols-4 gap-2">${monthsGridHtml}</div>` : ''}
+
+      <div class="flex gap-2.5">
+        <button type="button" onclick="pickCurrentMonth()" class="motion-tap flex-1 py-3 rounded-2xl bg-black/[0.05] dark:bg-white/[0.08] text-[#181926] dark:text-[#F4F5FA] font-semibold text-[0.875rem]">
+          Bulan Ini
+        </button>
+        ${isYearMode ? `
+          <button type="button" onclick="pickPeriodYear()" class="motion-tap flex-1 py-3 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[0.875rem]">
+            Terapkan ${pickerDraft.year}
+          </button>
+        ` : ''}
+      </div>
+    </div>
+  `);
+}
+
+function applyPickerPeriod(mode, year, month) {
+  if (pickerDraft.scope === 'tx') {
+    ui.txPeriodMode = mode;
+    ui.txPeriodYear = year;
+    ui.txPeriodMonth = month;
+  } else {
+    ui.periodMode = mode;
+    ui.periodYear = year;
+    ui.periodMonth = month;
+    ui.activeDonutIdx = null;
+  }
+  closeModal();
+  render();
+}
+
+function setPickerMode(mode) {
+  pickerDraft.mode = mode;
+  renderPeriodPickerModal();
+}
+
+function shiftPickerYear(delta) {
+  pickerDraft.year += delta;
+  renderPeriodPickerModal();
+}
+
+function pickPeriodMonth(mNum) {
+  applyPickerPeriod('month', pickerDraft.year, mNum);
+}
+
+function pickPeriodYear() {
+  applyPickerPeriod('year', pickerDraft.year, pickerDraft.month);
+}
+
+function pickPeriodAll() {
+  applyPickerPeriod('all', pickerDraft.year, pickerDraft.month);
+}
+
+function pickCurrentMonth() {
+  const now = new Date();
+  applyPickerPeriod('month', now.getFullYear(), now.getMonth() + 1);
 }
 
 // ==========================================
 // 9. TAB 2: TRANSAKSI (SCREEN 2 REFERENCE)
 // ==========================================
 function renderTransaksi() {
-  let list = [...state.transactions].sort((a, b) => {
+  let list = getPeriodTransactions('tx').sort((a, b) => {
     if (a.date !== b.date) return b.date.localeCompare(a.date);
     return b.id.localeCompare(a.id);
   });
@@ -644,6 +997,23 @@ function renderTransaksi() {
       <button onclick="setTxFilter('expense')" class="pill-seg-btn ${ui.txFilterType === 'expense' ? 'active' : ''}">Keluar</button>
     </div>
 
+    <!-- Period Filter Bar -->
+    <div class="flex items-center justify-between gap-2">
+      <button onclick="openPeriodPickerModal('tx')" class="motion-tap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white/80 dark:bg-[#181A22]/80 border border-black/[0.06] dark:border-white/[0.08] text-[0.8125rem] font-semibold text-[#181926] dark:text-[#F4F5FA]">
+        <svg class="w-4 h-4 text-[#5B5CE6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>Periode: ${escapeHtml(formatPeriodLabel('tx'))}</span>
+        <svg class="w-3.5 h-3.5 text-[#7A7D8F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      ${ui.txPeriodMode !== 'all' ? `<button onclick="clearTxPeriodFilter()" class="text-[0.75rem] font-semibold text-[#5B5CE6] px-2">Reset</button>` : ''}
+    </div>
+
     ${ui.showTxSearch ? `
       <div class="saku-card px-4 py-2.5 flex items-center gap-2.5">
         <svg class="w-4 h-4 text-[#7A7D8F] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -702,6 +1072,11 @@ function onTxSearchInput(val) {
 
 function clearWalletFilter() {
   ui.selectedWalletId = null;
+  render();
+}
+
+function clearTxPeriodFilter() {
+  ui.txPeriodMode = 'all';
   render();
 }
 
@@ -2023,7 +2398,12 @@ Object.assign(window, {
   openSettingsModal,
   openStartFreshModal,
   openTransactionModal,
+  openPeriodPickerModal,
   openWalletFilter,
+  pickCurrentMonth,
+  pickPeriodAll,
+  pickPeriodMonth,
+  pickPeriodYear,
   saveBudgetLimit,
   saveEditedGoal,
   saveEditedWallet,
@@ -2032,16 +2412,20 @@ Object.assign(window, {
   saveUserName,
   setAuroraPalette,
   setOnboardMode,
+  setOverviewChartView,
+  setPickerMode,
   setTheme,
   setTxDraftCategory,
   setTxDraftType,
   setTxFilter,
+  shiftPickerYear,
   switchTab,
   toggleDonutSlice,
   toggleHideBalances,
   toggleOverviewType,
   toggleTheme,
   toggleTxSearch,
+  clearTxPeriodFilter,
   triggerNativeInstall,
   formatInputDigits,
   parseFormattedDigits
