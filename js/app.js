@@ -116,7 +116,7 @@ function openSettingsModal() {
 
   showModal(`
     <div class="space-y-4">
-      <div class="modal-sticky-header sticky top-0 z-10 -mx-5 px-5 pt-1 pb-3 flex items-center justify-between hairline-b">
+      <div class="modal-sticky-header sticky top-0 z-10 -mx-5 px-5 pt-1 pb-2.5 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <svg aria-hidden="true" class="w-[18px] h-[18px] text-[#5B5CE6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -1266,9 +1266,14 @@ function renderTransactionModalBody() {
 
   showModal(`
     <div class="space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="modal-sticky-header sticky top-0 z-10 -mx-5 px-5 pt-1 pb-2.5 flex items-center justify-between">
         <h2 class="text-[18px] font-bold">${txDraft.editId ? 'Edit Transaksi' : 'Catat Transaksi'}</h2>
-        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Batal</button>
+        <button type="button" onclick="closeModal()" aria-label="Tutup modal transaksi" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <!-- Type Segmented Control -->

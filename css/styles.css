@@ -282,17 +282,7 @@ html.aurora #modal-panel {
 }
 
 .modal-sticky-header {
-  background-color: rgba(244, 245, 250, 0.92);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-
-html.dark .modal-sticky-header {
-  background-color: rgba(24, 26, 34, 0.92);
-}
-
-html.aurora .modal-sticky-header {
-  background-color: rgba(16, 18, 28, 0.72);
+  background-color: transparent;
 }
 
 html.aurora #onboarding-overlay {
