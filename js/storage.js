@@ -1,4 +1,4 @@
-﻿import { showToast } from './motion.js';
+import { showToast } from './motion.js';
 
 // ==========================================
 // 1. CONSTANTS, CATEGORIES & WALLET STYLES
@@ -406,22 +406,48 @@ export function formatDateGroupLabel(isoDate) {
 // ==========================================
 
 export function exportToCSV() {
-  const headers = ['Tanggal', 'Jenis', 'Kategori', 'Dompet', 'Nominal', 'Catatan'];
-  const rows = state.transactions.map(tx => {
+  const headers = [
+    'No',
+    'Tanggal',
+    'Jenis',
+    'Kategori',
+    'Dompet',
+    'Dompet Tujuan',
+    'Pemasukan (Rp)',
+    'Pengeluaran (Rp)',
+    'Catatan'
+  ];
+
+  const sortedTx = [...state.transactions].sort((a, b) => {
+    if (a.date !== b.date) return String(b.date || '').localeCompare(String(a.date || ''));
+    return String(b.id || '').localeCompare(String(a.id || ''));
+  });
+
+  const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+  const rows = sortedTx.map((tx, idx) => {
     const cat = getCategoryMeta(tx).label;
     const wallet = getWalletById(tx.walletId).name;
+    const toWallet = tx.type === 'transfer' && tx.toWalletId ? getWalletById(tx.toWalletId).name : '-';
     const jenis = tx.type === 'income' ? 'Pemasukan' : (tx.type === 'transfer' ? 'Transfer' : 'Pengeluaran');
+    const amount = Number(tx.amount) || 0;
+    const incomeVal = tx.type === 'income' ? amount : 0;
+    const expenseVal = tx.type === 'expense' ? amount : 0;
+
     return [
-      tx.date,
+      idx + 1,
+      tx.date || '',
       jenis,
-      `"${cat.replace(/"/g, '""')}"`,
-      `"${wallet.replace(/"/g, '""')}"`,
-      tx.amount,
-      `"${String(tx.note || '').replace(/"/g, '""')}"`
+      escapeCell(cat),
+      escapeCell(wallet),
+      escapeCell(toWallet),
+      incomeVal,
+      expenseVal,
+      escapeCell(tx.note || '')
     ].join(',');
   });
 
-  const csvContent = [headers.join(','), ...rows].join('\n');
+  const csvContent = '\uFEFFsep=,\r\n' + [headers.join(','), ...rows].join('\r\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -431,5 +457,5 @@ export function exportToCSV() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('File CSV berhasil diunduh');
+  showToast('File CSV siap dibuka di Excel');
 }

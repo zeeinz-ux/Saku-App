@@ -1055,12 +1055,12 @@ function renderTransactionModalBody() {
     ? `
       <div>
         <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-2">Kategori</label>
-        <div class="grid grid-cols-4 gap-2">
+        <div id="tx-category-grid" class="grid grid-cols-4 gap-2">
           ${catList.map(c => {
             const active = txDraft.category === c.id;
             return `
-              <button type="button" onclick="setTxDraftCategory('${c.id}')" class="motion-tap p-2.5 rounded-2xl border text-center flex flex-col items-center gap-1.5 transition ${active ? 'border-[#5B5CE6] bg-[#5B5CE6]/10' : 'border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#232633]'}">
-                <span class="w-8 h-8 rounded-xl flex items-center justify-center" style="background-color: ${c.bgLight}; color: ${c.color};">
+              <button type="button" data-cat-id="${c.id}" onclick="setTxDraftCategory('${c.id}')" class="motion-tap p-2.5 rounded-2xl border text-center flex flex-col items-center gap-1.5 transition-[border-color,background-color,box-shadow] duration-200 ease-out ${active ? 'border-[#5B5CE6] bg-[#5B5CE6]/10 shadow-[0_2px_10px_rgba(91,92,230,0.14)]' : 'border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#232633]'}">
+                <span class="w-8 h-8 rounded-full flex items-center justify-center" style="background-color: ${c.bgLight}; color: ${c.color};">
                   ${c.icon}
                 </span>
                 <span class="text-[11px] font-semibold leading-tight truncate w-full">${escapeHtml(c.label.split(' ')[0])}</span>
@@ -1184,7 +1184,23 @@ function setTxDraftType(type) {
 
 function setTxDraftCategory(catId) {
   txDraft.category = catId;
-  renderTransactionModalBody();
+  const grid = document.getElementById('tx-category-grid');
+  if (!grid) return;
+
+  const buttons = grid.querySelectorAll('button[data-cat-id]');
+  buttons.forEach(btn => {
+    const isActive = btn.dataset.catId === catId;
+    btn.classList.toggle('border-[#5B5CE6]', isActive);
+    btn.classList.toggle('bg-[#5B5CE6]/10', isActive);
+    btn.classList.toggle('shadow-[0_2px_10px_rgba(91,92,230,0.14)]', isActive);
+    btn.classList.toggle('border-black/[0.06]', !isActive);
+    btn.classList.toggle('dark:border-white/[0.08]', !isActive);
+    btn.classList.toggle('bg-white', !isActive);
+    btn.classList.toggle('dark:bg-[#232633]', !isActive);
+    if (isActive) {
+      runSpring(btn, { transform: ['scale(0.95)', 'scale(1)'] }, { stiffness: 480, damping: 24, mass: 0.7 });
+    }
+  });
 }
 
 function onTxAmountInput(inputEl) {
@@ -1390,14 +1406,16 @@ function renderOnboarding() {
 
   overlay.innerHTML = `
     <div class="space-y-6 pt-2">
-      <!-- Brand Icon & Intro -->
-      <div class="space-y-3">
-        <div class="w-16 h-16 rounded-[22px] bg-gradient-to-br from-[#6EA8FE] via-[#5B5CE6] to-[#7A6FF0] shadow-[0_12px_28px_rgba(91,92,230,0.32)] flex items-center justify-center text-white">
-          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
-            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
-            <circle cx="17" cy="14.5" r="1.2" fill="currentColor"></circle>
-          </svg>
+      <!-- Brand Logo & Intro -->
+      <div class="space-y-4">
+        <div class="inline-flex items-center dark:bg-[#F4F5FA] dark:px-3.5 dark:py-2 dark:rounded-2xl transition-colors">
+          <img
+            src="./assets/icons/logo-horizontal.svg"
+            alt="Saku"
+            width="160"
+            height="56"
+            class="h-11 w-auto object-contain"
+          />
         </div>
         <div>
           <h1 class="text-[26px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Selamat Datang di Saku</h1>
@@ -1578,7 +1596,12 @@ Object.assign(window, {
   toggleTheme,
   toggleTxSearch,
   triggerNativeInstall,
-  formatInputDigits
+  formatInputDigits,
+  parseFormattedDigits
+});
+Object.defineProperties(window, {
+  onboardDraft: { get: () => onboardDraft, configurable: true },
+  txDraft: { get: () => txDraft, configurable: true }
 });
 
 // ==========================================

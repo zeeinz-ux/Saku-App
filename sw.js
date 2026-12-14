@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saku-app-v1';
+const CACHE_NAME = 'saku-app-v2';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -8,6 +8,8 @@ const APP_SHELL_ASSETS = [
   './js/storage.js',
   './js/motion.js',
   './js/app.js',
+  './assets/icons/logo-mark.svg',
+  './assets/icons/logo-horizontal.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png'

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Logo Saku">
+  <defs>
+    <linearGradient id="saku-brand-grad" x1="16" y1="108" x2="104" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EA8FE" />
+      <stop offset="100%" stop-color="#5B5CE6" />
+    </linearGradient>
+    <mask id="saku-cutout-mask">
+      <!-- Base rounded hexagon -->
+      <path
+        d="M54 11C58 9 62 9 66 11L98 29C102 31 104 35 104 40V80C104 85 102 89 98 91L66 109C62 111 58 111 54 109L22 91C18 89 16 85 16 80V40C16 35 18 31 22 29L54 11Z"
+        fill="#FFFFFF"
+      />
+      <!-- Cutout 1: Upper-right slot (higher exit, gentle curve) -->
+      <path
+        d="M42 39C38 37 37 33 39 29C41 26 45 25 49 27L108 49V62L42 39Z"
+        fill="#000000"
+      />
+      <!-- Cutout 2: Lower-left pocket slot curving to bottom apex -->
+      <path
+        d="M12 45L62 72C70 77 71 87 65 98L58 113L50 112L54 97C56 90 54 84 47 80L12 60V45Z"
+        fill="#000000"
+      />
+    </mask>
+  </defs>
+  <rect x="0" y="0" width="120" height="120" fill="url(#saku-brand-grad)" mask="url(#saku-cutout-mask)" />
+</svg>

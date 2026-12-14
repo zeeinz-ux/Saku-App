@@ -71,12 +71,15 @@ export function showModal(htmlContent) {
   const body = document.getElementById('modal-body');
   if (!backdrop || !panel || !body) return;
 
+  const alreadyOpen = backdrop.classList.contains('open');
   body.innerHTML = htmlContent;
-  backdrop.classList.add('open');
+  bindTactilePress(panel);
 
+  if (alreadyOpen) return;
+
+  backdrop.classList.add('open');
   runSpring(backdrop, { opacity: [0, 1] }, { stiffness: 360, damping: 32, mass: 0.8 });
   runSpring(panel, { transform: ['translateY(100%)', 'translateY(0%)'] }, { stiffness: 390, damping: 32, mass: 0.85 });
-  bindTactilePress(panel);
 }
 
 export function closeModal() {

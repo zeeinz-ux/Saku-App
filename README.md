@@ -2,9 +2,9 @@
 
 <img src="./assets/icons/icon-192.png" alt="Saku App Icon" width="96" height="96" />
 
-# Saku — Catatan Keuangan Pribadi
+# Saku: Catatan Keuangan Pribadi
 
-**Aplikasi pencatat keuangan pribadi bergaya iOS 18 & macOS Sequoia — ringan, cepat, offline-ready, dan responsif untuk mobile maupun desktop.**
+**Aplikasi pencatat keuangan pribadi bergaya iOS 18 & macOS Sequoia. Ringan, cepat, offline-ready, dan responsif untuk mobile maupun desktop.**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-5B5CE6?style=for-the-badge&logo=githubpages&logoColor=white)](https://zeeinz-ux.github.io/Saku-App/)
 [![PWA Ready](https://img.shields.io/badge/PWA-Offline%20Ready-10B981?style=for-the-badge&logo=pwa&logoColor=white)](./manifest.webmanifest)
@@ -21,29 +21,29 @@
 
 ---
 
-## ✨ Sorotan & Pengalaman Motion
+## Sorotan & Pengalaman Motion
 
 Saku dirancang dengan pendekatan **mobile-first** tanpa *bundler* berat, memadukan estetika bersih ala **iOS 18 / macOS Sequoia** dengan animasi fisika **Motion Spring** yang responsif:
 
-- **Tactile Spring Press (`bindTactilePress`)** — Setiap tombol memberi umpan balik skala pegas (`scale(0.96) → scale(1)`) saat disentuh.
-- **Swipe-to-Dismiss Bottom Sheet** — Modal transaksi, anggaran, dan pengaturan dapat ditarik ke bawah dengan gesture sentuh maupun ditutup dengan tombol `Escape`.
-- **Ambient Glow & Glassmorphism** — Latar *soft lavender* dengan *ambient sky-blue glow*, *backdrop-filter* pada header & bottom navigation bar, serta dukungan penuh **Mode Terang & Mode Gelap**.
-- **Aksesibel & Ramah Gerak** — Mendukung `prefers-reduced-motion`, fokus keyboard (`:focus-visible`), `aria-live` toast, dan target sentuh minimal `44px`.
+- **Tactile Spring Press (`bindTactilePress`):** Setiap tombol memberi umpan balik skala pegas (`scale(0.96) -> scale(1)`) saat disentuh.
+- **Swipe-to-Dismiss Bottom Sheet:** Modal transaksi, anggaran, dan pengaturan dapat ditarik ke bawah dengan gesture sentuh maupun ditutup dengan tombol `Escape`.
+- **Ambient Glow & Glassmorphism:** Latar *soft lavender* dengan *ambient sky-blue glow*, *backdrop-filter* pada header & bottom navigation bar, serta dukungan penuh **Mode Terang & Mode Gelap**.
+- **Aksesibel & Ramah Gerak:** Mendukung `prefers-reduced-motion`, fokus keyboard (`:focus-visible`), `aria-live` toast, dan target sentuh minimal `44px`.
 
 ---
 
-## 📱 Fitur Utama
+## Fitur Utama
 
 | Tab / Modul | Fitur yang Tersedia |
 | :--- | :--- |
-| **🏠 Beranda** | • Kartu **Total Saldo** dengan tombol sembunyikan/tampilkan nominal (`hideBalances`)<br>• Ringkasan pemasukan & pengeluaran bulan berjalan<br>• Daftar **Dompet** (*klik dompet untuk langsung memfilter riwayat transaksi*)<br>• **Donut Chart Interaktif** untuk ringkasan pengeluaran & pemasukan per kategori |
-| **💳 Transaksi** | • Segmented control **Semua / Masuk / Keluar**<br>• Pencarian transaksi instan berdasarkan catatan, kategori, atau nama dompet<br>• Pengelompokan otomatis per tanggal (*Hari Ini*, *Kemarin*, tanggal lengkap)<br>• Tambah, ubah, dan hapus transaksi (Pengeluaran, Pemasukan, & Transfer antar dompet) |
-| **📊 Anggaran** | • Kartu ringkasan **Anggaran Bulanan vs Terpakai** dengan progress bar gradien<br>• Daftar batas anggaran per kategori pengeluaran dalam satu kartu rapi<br>• Indikator warna otomatis: biru-indigo (`< 80%`), oranye (`≥ 80%`), merah (`≥ 100%`) |
-| **👛 Dompet & Profil** | • Tambah & hapus dompet dengan pilihan gaya warna/ikon<br>• **Target Tabungan** (*Goals*) lengkap dengan fitur setor tabungan<br>• **Ekspor CSV** untuk seluruh riwayat transaksi<br>• **Mode Gelap**, **Reset Data Contoh**, **Mulai dari Rp 0**, & panduan instalasi PWA |
+| **Beranda** | • Kartu **Total Saldo** dengan tombol sembunyikan/tampilkan nominal (`hideBalances`)<br>• Ringkasan pemasukan & pengeluaran bulan berjalan<br>• Daftar **Dompet** (*klik dompet untuk langsung memfilter riwayat transaksi*)<br>• **Donut Chart Interaktif** untuk ringkasan pengeluaran & pemasukan per kategori |
+| **Transaksi** | • Segmented control **Semua / Masuk / Keluar**<br>• Pencarian transaksi instan berdasarkan catatan, kategori, atau nama dompet<br>• Pengelompokan otomatis per tanggal (*Hari Ini*, *Kemarin*, tanggal lengkap)<br>• Tambah, ubah, dan hapus transaksi (Pengeluaran, Pemasukan, & Transfer antar dompet) |
+| **Anggaran** | • Kartu ringkasan **Anggaran Bulanan vs Terpakai** dengan progress bar gradien<br>• Daftar batas anggaran per kategori pengeluaran dalam satu kartu rapi<br>• Indikator warna otomatis: biru-indigo (`< 80%`), oranye (`>= 80%`), merah (`>= 100%`) |
+| **Dompet & Profil** | • Tambah & hapus dompet dengan pilihan gaya warna/ikon<br>• **Target Tabungan** (*Goals*) lengkap dengan fitur setor tabungan<br>• **Ekspor CSV** untuk seluruh riwayat transaksi<br>• **Mode Gelap**, **Reset Data Contoh**, **Mulai dari Rp 0**, & panduan instalasi PWA |
 
 ---
 
-## 🛠️ Bahasa Pemrograman & Teknologi
+## Bahasa Pemrograman & Teknologi
 
 | Teknologi | Peran dalam Aplikasi |
 | :--- | :--- |
@@ -56,7 +56,7 @@ Saku dirancang dengan pendekatan **mobile-first** tanpa *bundler* berat, memaduk
 
 ---
 
-## 📂 Struktur Folder
+## Struktur Folder
 
 ```text
 Saku-App/
@@ -75,7 +75,7 @@ Saku-App/
 
 ---
 
-## 🧩 Arsitektur Modul
+## Arsitektur Modul
 
 ```mermaid
 flowchart LR
@@ -89,7 +89,7 @@ flowchart LR
 
 ---
 
-## 🚀 Menjalankan Secara Lokal & Deploy
+## Menjalankan Secara Lokal & Deploy
 
 ### 1. Jalankan di Lokal
 Karena menggunakan **ES Modules** dan **Service Worker**, buka proyek melalui server HTTP lokal (bukan `file://`):
@@ -108,21 +108,21 @@ Lalu buka `http://localhost:8080` di browser.
 Seluruh path pada `index.html`, `manifest.webmanifest`, dan `sw.js` sudah menggunakan path relatif (`./`), sehingga langsung kompatibel dengan subpath GitHub Pages (`/Saku-App/`):
 
 1. Push seluruh isi folder ke repository [`zeeinz-ux/Saku-App`](https://github.com/zeeinz-ux/Saku-App).
-2. Buka **Settings → Pages** di repository GitHub.
+2. Buka **Settings > Pages** di repository GitHub.
 3. Pilih **Deploy from a branch**, pilih branch `main` dan folder `/ (root)`, lalu klik **Save**.
 4. Akses aplikasi di `https://zeeinz-ux.github.io/Saku-App/`.
 
 ---
 
-## 📲 Instalasi sebagai Aplikasi (PWA)
+## Instalasi sebagai Aplikasi (PWA)
 
-- **iPhone / iPad (Safari):** Buka URL aplikasi → ketuk ikon **Share** → pilih **Tambah ke Layar Utama (Add to Home Screen)**.
-- **Android (Chrome):** Buka URL aplikasi → ketuk menu **⋮** → pilih **Instal Aplikasi** atau **Tambahkan ke Layar Utama**.
+- **iPhone / iPad (Safari):** Buka URL aplikasi, ketuk ikon **Share**, lalu pilih **Tambah ke Layar Utama (Add to Home Screen)**.
+- **Android (Chrome):** Buka URL aplikasi, ketuk menu **titik tiga**, lalu pilih **Instal Aplikasi** atau **Tambahkan ke Layar Utama**.
 
 ---
 
 <div align="center">
 
-Dibuat dengan rapi untuk pencatatan keuangan pribadi yang cepat, privat (100% tersimpan di `localStorage` perangkat Anda), dan bebas gangguan.
+Dibuat untuk pencatatan keuangan pribadi yang cepat, privat (100% tersimpan di `localStorage` perangkat Anda), dan bebas gangguan.
 
 </div>
