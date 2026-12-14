@@ -47,11 +47,14 @@ function applyTheme() {
   const htmlEl = document.documentElement;
   const metaTheme = document.getElementById('meta-theme-color');
   const theme = prefs.theme || (prefs.darkMode ? 'dark' : 'light');
+  const palette = prefs.auroraPalette || 'cosmic';
   prefs.theme = theme;
+  prefs.auroraPalette = palette;
   prefs.darkMode = theme !== 'light';
 
   htmlEl.classList.toggle('dark', theme !== 'light');
   htmlEl.classList.toggle('aurora', theme === 'aurora');
+  htmlEl.dataset.aurora = palette;
 
   if (metaTheme) {
     const color = theme === 'aurora' ? '#080910' : (theme === 'dark' ? '#0E0F14' : '#F4F5FA');
@@ -59,19 +62,126 @@ function applyTheme() {
   }
 }
 
-function setTheme(themeName) {
+function setTheme(themeName, fromSettings = false) {
   if (!['light', 'dark', 'aurora'].includes(themeName)) return;
   prefs.theme = themeName;
   prefs.darkMode = themeName !== 'light';
   savePrefs();
   applyTheme();
   render();
+  if (fromSettings) openSettingsModal();
   const labels = {
     light: 'Tema Terang aktif',
     dark: 'Tema Gelap aktif',
     aurora: 'Tema Aurora Glass aktif'
   };
   showToast(labels[themeName]);
+}
+
+function setAuroraPalette(palette) {
+  if (!['cosmic', 'northern', 'sunset'].includes(palette)) return;
+  prefs.auroraPalette = palette;
+  if (prefs.theme !== 'aurora') {
+    prefs.theme = 'aurora';
+    prefs.darkMode = true;
+  }
+  savePrefs();
+  applyTheme();
+  render();
+  openSettingsModal();
+  const names = {
+    cosmic: 'Aurora Cosmic aktif',
+    northern: 'Aurora Northern aktif',
+    sunset: 'Aurora Sunset aktif'
+  };
+  showToast(names[palette]);
+}
+
+function openSettingsModal() {
+  const currentTheme = prefs.theme || (prefs.darkMode ? 'dark' : 'light');
+  const currentPalette = prefs.auroraPalette || 'cosmic';
+  const palettes = [
+    { id: 'cosmic', label: 'Cosmic', grad: 'linear-gradient(135deg, #5B5CE6 0%, #8B5CF6 45%, #38BDF8 75%, #EC4899 100%)' },
+    { id: 'northern', label: 'Northern', grad: 'linear-gradient(135deg, #10B981 0%, #22D3EE 50%, #6366F1 100%)' },
+    { id: 'sunset', label: 'Sunset', grad: 'linear-gradient(135deg, #7C3AED 0%, #F43F5E 55%, #F59E0B 100%)' }
+  ];
+
+  showModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-bold">Pengaturan</h2>
+        <button type="button" onclick="closeModal()" aria-label="Tutup pengaturan" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Theme Mode -->
+      <div class="space-y-2">
+        <p class="text-[12px] font-bold text-[#7A7D8F] dark:text-[#9296AA] px-0.5">Tampilan Tema</p>
+        <div class="pill-seg-wrap grid-cols-3">
+          <button type="button" onclick="setTheme('light', true)" class="pill-seg-btn ${currentTheme === 'light' ? 'active' : ''}">Terang</button>
+          <button type="button" onclick="setTheme('dark', true)" class="pill-seg-btn ${currentTheme === 'dark' ? 'active' : ''}">Gelap</button>
+          <button type="button" onclick="setTheme('aurora', true)" class="pill-seg-btn ${currentTheme === 'aurora' ? 'active' : ''}">Aurora</button>
+        </div>
+      </div>
+
+      <!-- Aurora Multi-Color Palette -->
+      <div class="space-y-2">
+        <p class="text-[12px] font-bold text-[#7A7D8F] dark:text-[#9296AA] px-0.5">Warna Aurora</p>
+        <div class="grid grid-cols-3 gap-2">
+          ${palettes.map(p => {
+            const active = currentPalette === p.id && currentTheme === 'aurora';
+            return `
+              <button type="button" onclick="setAuroraPalette('${p.id}')" class="motion-tap saku-card p-2.5 flex flex-col items-center gap-2 transition ${active ? 'ring-2 ring-[#5B5CE6]' : ''}">
+                <span class="w-full h-7 rounded-xl" style="background: ${p.grad};"></span>
+                <span class="text-[12px] font-semibold">${p.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Privacy & Actions -->
+      <div class="saku-card overflow-hidden">
+        <button type="button" onclick="toggleHideBalances(); openSettingsModal();" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
+          <div>
+            <p class="text-[14px] font-bold">Samarkan Nominal Saldo</p>
+            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Sembunyikan angka Rp di layar utama</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${prefs.hideBalances ? 'bg-[#5B5CE6] text-white' : 'bg-black/[0.06] dark:bg-white/[0.08] text-[#7A7D8F]'}">
+            ${prefs.hideBalances ? 'Aktif' : 'Nonaktif'}
+          </span>
+        </button>
+        <button type="button" onclick="exportToCSV()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
+          <div>
+            <p class="text-[14px] font-bold text-[#5B5CE6]">Unduh Laporan CSV</p>
+            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Ekspor transaksi rapi untuk Excel</p>
+          </div>
+        </button>
+        <button type="button" onclick="openInstallGuideModal()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
+          <div>
+            <p class="text-[14px] font-bold">Pasang Aplikasi di HP</p>
+            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Instal PWA ke layar utama</p>
+          </div>
+        </button>
+        <button type="button" onclick="openStartFreshModal()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
+          <div>
+            <p class="text-[14px] font-bold">Mulai Baru dari Nol</p>
+            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Kosongkan catatan ke saldo Rp 0</p>
+          </div>
+        </button>
+        <button type="button" onclick="openResetConfirmModal()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left">
+          <div>
+            <p class="text-[14px] font-bold text-[#EF4444]">Reset ke Data Contoh</p>
+            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Isi ulang dengan data simulasi awal</p>
+          </div>
+        </button>
+      </div>
+    </div>
+  `);
 }
 
 function toggleTheme() {
@@ -108,7 +218,9 @@ function switchTab(tabName) {
   });
 
   const scrollEl = document.getElementById('main-scroll');
+  const headerEl = document.getElementById('app-header');
   if (scrollEl) scrollEl.scrollTop = 0;
+  if (headerEl) headerEl.classList.remove('scrolled');
 
   render();
   if (scrollEl) {
@@ -150,25 +262,16 @@ function renderHeader() {
 
   if (ui.activeTab === 'beranda') {
     header.innerHTML = `
-      <div class="flex items-center justify-between mb-2.5">
-        <button onclick="switchTab('dompet')" aria-label="Menu dompet dan pengaturan" class="motion-tap w-10 h-10 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
-          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="flex items-center justify-between">
+        <button onclick="openSettingsModal()" aria-label="Buka pengaturan" class="motion-tap w-9 h-9 rounded-full bg-white/85 dark:bg-white/[0.08] backdrop-blur-md border border-black/[0.06] dark:border-white/[0.10] flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
+          <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="4" y1="8" x2="20" y2="8"></line>
             <line x1="4" y1="16" x2="15" y2="16"></line>
           </svg>
         </button>
-        <button onclick="toggleTheme()" aria-label="Ganti tema" class="motion-tap w-10 h-10 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] shadow-xs flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
+        <span class="text-[15px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Saku</span>
+        <button onclick="toggleTheme()" aria-label="Ganti tema" class="motion-tap w-9 h-9 rounded-full bg-white/85 dark:bg-white/[0.08] backdrop-blur-md border border-black/[0.06] dark:border-white/[0.10] flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
           ${themeIcon}
-        </button>
-      </div>
-      <div>
-        <p class="text-[13px] font-medium text-[#7A7D8F] dark:text-[#9296AA]">${getTimeGreeting()}</p>
-        <button onclick="openEditNameModal()" class="group inline-flex items-center gap-1.5 text-left">
-          <h1 class="text-[22px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">${escapeHtml(state.userName || 'Catatan Saku')}</h1>
-          <svg class="w-3.5 h-3.5 text-[#7A7D8F] opacity-60 group-hover:opacity-100 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20h9"></path>
-            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-          </svg>
         </button>
       </div>
     `;
@@ -320,6 +423,18 @@ function renderBeranda() {
     : `<p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] leading-relaxed">Belum ada catatan ${targetType === 'expense' ? 'pengeluaran' : 'pemasukan'} di bulan ini.</p>`;
 
   return `
+    <!-- Greeting (scrolls naturally with content) -->
+    <section class="px-0.5 pt-0.5">
+      <p class="text-[13px] font-medium text-[#7A7D8F] dark:text-[#9296AA]">${getTimeGreeting()}</p>
+      <button onclick="openEditNameModal()" class="group inline-flex items-center gap-1.5 text-left">
+        <h1 class="text-[22px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">${escapeHtml(state.userName || 'Catatan Saku')}</h1>
+        <svg class="w-3.5 h-3.5 text-[#7A7D8F] opacity-60 group-hover:opacity-100 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+      </button>
+    </section>
+
     <!-- Hero Balance Card -->
     <section class="hero-balance-card p-5 text-white">
       <div class="relative z-10 flex items-center justify-between gap-3">
@@ -791,9 +906,12 @@ function renderDompet() {
       </div>
     </section>
 
-    <!-- Theme Selector -->
+    <!-- Theme & Settings -->
     <section>
-      <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5 mb-2">Tampilan Tema</h2>
+      <div class="flex items-center justify-between px-0.5 mb-2">
+        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Tampilan Tema</h2>
+        <button onclick="openSettingsModal()" class="text-[13px] font-bold text-[#5B5CE6]">Pengaturan Lengkap</button>
+      </div>
       <div class="saku-card p-3.5 space-y-2.5">
         <div class="pill-seg-wrap grid-cols-3">
           <button type="button" onclick="setTheme('light')" class="pill-seg-btn ${(prefs.theme || 'light') === 'light' ? 'active' : ''}">Terang</button>
@@ -1618,6 +1736,7 @@ Object.assign(window, {
   openEditNameModal,
   openInstallGuideModal,
   openResetConfirmModal,
+  openSettingsModal,
   openStartFreshModal,
   openTransactionModal,
   openWalletFilter,
@@ -1625,6 +1744,7 @@ Object.assign(window, {
   saveGoalDeposit,
   saveTransactionDraft,
   saveUserName,
+  setAuroraPalette,
   setOnboardMode,
   setTheme,
   setTxDraftCategory,
@@ -1653,6 +1773,13 @@ function initApp() {
   setupPWA();
   setupSheetSwipeDismiss();
   bindTactilePress(document);
+  const scrollEl = document.getElementById('main-scroll');
+  const headerEl = document.getElementById('app-header');
+  if (scrollEl && headerEl) {
+    scrollEl.addEventListener('scroll', () => {
+      headerEl.classList.toggle('scrolled', scrollEl.scrollTop > 8);
+    }, { passive: true });
+  }
   switchTab('beranda');
   if (!prefs.onboarded) {
     renderOnboarding();

@@ -305,8 +305,12 @@ export function loadPrefs() {
         const theme = ['light', 'dark', 'aurora'].includes(parsed.theme)
           ? parsed.theme
           : (parsed.darkMode ? 'dark' : 'light');
+        const auroraPalette = ['cosmic', 'northern', 'sunset'].includes(parsed.auroraPalette)
+          ? parsed.auroraPalette
+          : 'cosmic';
         return {
           theme,
+          auroraPalette,
           darkMode: theme !== 'light',
           hideBalances: Boolean(parsed.hideBalances),
           onboarded: Boolean(parsed.onboarded)
@@ -314,7 +318,7 @@ export function loadPrefs() {
       }
     }
   } catch (e) {}
-  return { theme: 'light', darkMode: false, hideBalances: false, onboarded: false };
+  return { theme: 'light', auroraPalette: 'cosmic', darkMode: false, hideBalances: false, onboarded: false };
 }
 
 export function savePrefs() {

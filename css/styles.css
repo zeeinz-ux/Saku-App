@@ -29,7 +29,7 @@ html.aurora {
   --text-primary: #F5F6FC;
   --text-secondary: #A1A6BE;
   --hairline: rgba(255, 255, 255, 0.11);
-  --glass-bg: rgba(10, 11, 18, 0.56);
+  --glass-bg: rgba(10, 11, 18, 0.36);
   --glass-tab: rgba(12, 14, 24, 0.72);
 }
 
@@ -100,6 +100,27 @@ html.aurora .app-shell {
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  --aurora-1: rgba(91, 92, 230, 0.88);
+  --aurora-2: rgba(124, 58, 237, 0.82);
+  --aurora-3: rgba(56, 189, 248, 0.75);
+  --aurora-4: rgba(236, 72, 153, 0.68);
+  --aurora-5: rgba(45, 212, 191, 0.62);
+}
+
+html.aurora[data-aurora="northern"] .aurora-bg {
+  --aurora-1: rgba(16, 185, 129, 0.85);
+  --aurora-2: rgba(34, 211, 238, 0.80);
+  --aurora-3: rgba(99, 102, 241, 0.78);
+  --aurora-4: rgba(52, 211, 153, 0.68);
+  --aurora-5: rgba(59, 130, 246, 0.70);
+}
+
+html.aurora[data-aurora="sunset"] .aurora-bg {
+  --aurora-1: rgba(124, 58, 237, 0.88);
+  --aurora-2: rgba(244, 63, 94, 0.78);
+  --aurora-3: rgba(245, 158, 11, 0.65);
+  --aurora-4: rgba(236, 72, 153, 0.72);
+  --aurora-5: rgba(91, 92, 230, 0.78);
 }
 
 html.aurora .aurora-bg {
@@ -109,54 +130,82 @@ html.aurora .aurora-bg {
 .aurora-blob {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(72px);
-  opacity: 0.65;
+  filter: blur(52px);
+  mix-blend-mode: screen;
   will-change: transform;
 }
 
 .aurora-blob-1 {
-  width: 340px;
-  height: 340px;
-  top: -80px;
+  width: 310px;
+  height: 310px;
+  top: -70px;
   left: -60px;
-  background: radial-gradient(circle, rgba(91, 92, 230, 0.85) 0%, rgba(91, 92, 230, 0) 70%);
-  animation: auroraFloat1 16s ease-in-out infinite alternate;
+  background: radial-gradient(circle, var(--aurora-1) 0%, transparent 70%);
+  animation: auroraOrbit1 9s ease-in-out infinite;
 }
 
 .aurora-blob-2 {
-  width: 320px;
-  height: 320px;
-  top: 28%;
-  right: -90px;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.78) 0%, rgba(124, 58, 237, 0) 70%);
-  animation: auroraFloat2 20s ease-in-out infinite alternate;
+  width: 300px;
+  height: 300px;
+  top: 18%;
+  right: -85px;
+  background: radial-gradient(circle, var(--aurora-2) 0%, transparent 70%);
+  animation: auroraOrbit2 11s ease-in-out infinite;
 }
 
 .aurora-blob-3 {
-  width: 300px;
-  height: 300px;
-  bottom: -70px;
-  left: 15%;
-  background: radial-gradient(circle, rgba(110, 168, 254, 0.68) 0%, rgba(110, 168, 254, 0) 70%);
-  animation: auroraFloat3 18s ease-in-out infinite alternate;
+  width: 290px;
+  height: 290px;
+  bottom: -55px;
+  left: 5%;
+  background: radial-gradient(circle, var(--aurora-3) 0%, transparent 70%);
+  animation: auroraOrbit3 10s ease-in-out infinite;
 }
 
-@keyframes auroraFloat1 {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(60px, 45px, 0) scale(1.14); }
-  100% { transform: translate3d(20px, 90px, 0) scale(0.96); }
+.aurora-blob-4 {
+  width: 260px;
+  height: 260px;
+  top: 44%;
+  left: -75px;
+  background: radial-gradient(circle, var(--aurora-4) 0%, transparent 70%);
+  animation: auroraOrbit4 12s ease-in-out infinite;
 }
 
-@keyframes auroraFloat2 {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-70px, -40px, 0) scale(1.12); }
-  100% { transform: translate3d(-30px, 50px, 0) scale(0.94); }
+.aurora-blob-5 {
+  width: 270px;
+  height: 270px;
+  bottom: 10%;
+  right: -65px;
+  background: radial-gradient(circle, var(--aurora-5) 0%, transparent 70%);
+  animation: auroraOrbit5 13s ease-in-out infinite;
 }
 
-@keyframes auroraFloat3 {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(55px, -55px, 0) scale(1.16); }
-  100% { transform: translate3d(-40px, -20px, 0) scale(0.95); }
+@keyframes auroraOrbit1 {
+  0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
+  33% { transform: translate3d(130px, 75px, 0) scale(1.22); }
+  66% { transform: translate3d(40px, 150px, 0) scale(0.88); }
+}
+
+@keyframes auroraOrbit2 {
+  0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
+  33% { transform: translate3d(-140px, 85px, 0) scale(1.2); }
+  66% { transform: translate3d(-60px, -80px, 0) scale(0.86); }
+}
+
+@keyframes auroraOrbit3 {
+  0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
+  33% { transform: translate3d(125px, -110px, 0) scale(1.24); }
+  66% { transform: translate3d(-55px, -45px, 0) scale(0.88); }
+}
+
+@keyframes auroraOrbit4 {
+  0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
+  50% { transform: translate3d(160px, -85px, 0) scale(1.25); }
+}
+
+@keyframes auroraOrbit5 {
+  0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
+  50% { transform: translate3d(-150px, -110px, 0) scale(1.22); }
 }
 
 @media (min-width: 520px) {
@@ -182,9 +231,18 @@ html.aurora .aurora-bg {
 }
 
 .ios-glass-header {
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.22s ease, border-color 0.22s ease, backdrop-filter 0.22s ease;
+}
+
+.ios-glass-header.scrolled {
   background-color: var(--glass-bg);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .ios-glass-tabbar {
