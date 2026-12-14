@@ -101,6 +101,7 @@ html.aurora .app-shell {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
   z-index: 0;
   --aurora-1: rgba(91, 92, 230, 0.88);
   --aurora-2: rgba(124, 58, 237, 0.82);
