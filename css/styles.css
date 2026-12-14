@@ -37,16 +37,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
-  background-color: #E3E5EE;
+  background-color: var(--bg-app);
   color: var(--text-primary);
   margin: 0;
   padding: 0;
+  min-height: 100dvh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-html.dark body {
-  background-color: #07080B;
+@media (min-width: 520px) {
+  body {
+    background-color: #E3E5EE;
+  }
+  html.dark body {
+    background-color: #07080B;
+  }
 }
 
 .tabular-nums {
@@ -103,7 +109,7 @@ html.dark .app-shell {
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-top: 1px solid var(--hairline);
-  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
 
 .saku-card {
