@@ -66,17 +66,17 @@
     </main>
 
     <!-- 5-Slot Bottom Navigation Bar -->
-    <nav aria-label="Navigasi utama" class="ios-glass-tabbar sticky bottom-0 z-20 px-2 pt-2 grid grid-cols-5 items-center shrink-0">
-      <button onclick="switchTab('beranda')" id="nav-beranda" aria-current="page" class="motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#5B5CE6] transition-colors">
-        <svg aria-hidden="true" class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <nav aria-label="Navigasi utama" class="ios-glass-tabbar sticky bottom-0 z-20 px-2 pt-1.5 grid grid-cols-5 items-center shrink-0">
+      <button onclick="switchTab('beranda')" id="nav-beranda" aria-current="page" class="motion-tap min-h-[40px] flex flex-col items-center justify-center gap-0.5 py-0.5 text-[#5B5CE6] transition-colors">
+        <svg aria-hidden="true" class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 9.5L12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20V9.5z"></path>
           <path d="M9 21.5V13h6v8.5"></path>
         </svg>
         <span class="text-[0.6875rem] font-semibold">Beranda</span>
       </button>
 
-      <button onclick="switchTab('transaksi')" id="nav-transaksi" class="motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#7A7D8F] dark:text-[#9296AA] transition-colors">
-        <svg aria-hidden="true" class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <button onclick="switchTab('transaksi')" id="nav-transaksi" class="motion-tap min-h-[40px] flex flex-col items-center justify-center gap-0.5 py-0.5 text-[#7A7D8F] dark:text-[#9296AA] transition-colors">
+        <svg aria-hidden="true" class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="16" rx="3"></rect>
           <line x1="7" y1="9" x2="17" y2="9"></line>
           <line x1="7" y1="13" x2="13" y2="13"></line>
@@ -84,8 +84,8 @@
         <span class="text-[0.6875rem] font-medium">Transaksi</span>
       </button>
 
-      <div class="flex items-center justify-center -mt-1.5">
-        <button id="btn-fab-add" onclick="openTransactionModal()" aria-label="Catat transaksi baru" class="motion-tap w-[52px] h-[52px] rounded-full fab-add-btn text-white flex items-center justify-center ring-4 ring-white/90 dark:ring-[#181A22]/90">
+      <div class="flex items-center justify-center -mt-2">
+        <button id="btn-fab-add" onclick="openTransactionModal()" aria-label="Catat transaksi baru" class="motion-tap w-[48px] h-[48px] rounded-full fab-add-btn text-white flex items-center justify-center ring-4 ring-white/90 dark:ring-[#181A22]/90">
           <svg aria-hidden="true" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -93,8 +93,8 @@
         </button>
       </div>
 
-      <button onclick="switchTab('anggaran')" id="nav-anggaran" class="motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#7A7D8F] dark:text-[#9296AA] transition-colors">
-        <svg aria-hidden="true" class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <button onclick="switchTab('anggaran')" id="nav-anggaran" class="motion-tap min-h-[40px] flex flex-col items-center justify-center gap-0.5 py-0.5 text-[#7A7D8F] dark:text-[#9296AA] transition-colors">
+        <svg aria-hidden="true" class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <rect x="4" y="3" width="16" height="18" rx="3"></rect>
           <path d="M9 12l2 2 4-4"></path>
           <line x1="8" y1="7" x2="16" y2="7"></line>
@@ -102,8 +102,8 @@
         <span class="text-[0.6875rem] font-medium">Anggaran</span>
       </button>
 
-      <button onclick="switchTab('dompet')" id="nav-dompet" class="motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#7A7D8F] dark:text-[#9296AA] transition-colors">
-        <svg aria-hidden="true" class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <button onclick="switchTab('dompet')" id="nav-dompet" class="motion-tap min-h-[40px] flex flex-col items-center justify-center gap-0.5 py-0.5 text-[#7A7D8F] dark:text-[#9296AA] transition-colors">
+        <svg aria-hidden="true" class="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
           <circle cx="12" cy="7" r="4"></circle>
         </svg>

@@ -257,7 +257,7 @@ html.aurora .aurora-bg {
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-top: 1px solid var(--hairline);
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-bottom: max(4px, env(safe-area-inset-bottom));
 }
 
 .saku-card {
