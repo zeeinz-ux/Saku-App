@@ -302,15 +302,19 @@ export function loadPrefs() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
+        const theme = ['light', 'dark', 'aurora'].includes(parsed.theme)
+          ? parsed.theme
+          : (parsed.darkMode ? 'dark' : 'light');
         return {
-          darkMode: Boolean(parsed.darkMode),
+          theme,
+          darkMode: theme !== 'light',
           hideBalances: Boolean(parsed.hideBalances),
           onboarded: Boolean(parsed.onboarded)
         };
       }
     }
   } catch (e) {}
-  return { darkMode: false, hideBalances: false, onboarded: false };
+  return { theme: 'light', darkMode: false, hideBalances: false, onboarded: false };
 }
 
 export function savePrefs() {

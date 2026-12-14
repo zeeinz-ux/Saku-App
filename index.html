@@ -39,6 +39,13 @@
 </head>
 <body>
   <div id="app" class="app-shell">
+    <!-- Animated Aurora Background (Active in Aurora Glass Theme) -->
+    <div id="aurora-bg" class="aurora-bg" aria-hidden="true">
+      <div class="aurora-blob aurora-blob-1"></div>
+      <div class="aurora-blob aurora-blob-2"></div>
+      <div class="aurora-blob aurora-blob-3"></div>
+    </div>
+
     <!-- Top Feedback Toast -->
     <div id="toast" role="status" aria-live="polite" class="ios-toast fixed top-5 left-1/2 z-50 px-4 py-2.5 rounded-full bg-[#181926]/95 dark:bg-[#F4F5FA]/95 text-white dark:text-[#181926] text-[13px] font-medium shadow-lg flex items-center gap-2 whitespace-nowrap">
       <span id="toast-icon" class="w-2 h-2 rounded-full bg-[#34C759]"></span>
@@ -51,7 +58,7 @@
     </header>
 
     <!-- Scrollable Main Viewport -->
-    <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar px-5 pt-2 pb-6 space-y-5">
+    <main id="main-scroll" class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-5 pt-2 pb-6 space-y-5">
       <!-- Dynamic View Content -->
     </main>
 

@@ -46,21 +46,39 @@ const ui = {
 function applyTheme() {
   const htmlEl = document.documentElement;
   const metaTheme = document.getElementById('meta-theme-color');
-  if (prefs.darkMode) {
-    htmlEl.classList.add('dark');
-    if (metaTheme) metaTheme.setAttribute('content', '#0E0F14');
-  } else {
-    htmlEl.classList.remove('dark');
-    if (metaTheme) metaTheme.setAttribute('content', '#F4F5FA');
+  const theme = prefs.theme || (prefs.darkMode ? 'dark' : 'light');
+  prefs.theme = theme;
+  prefs.darkMode = theme !== 'light';
+
+  htmlEl.classList.toggle('dark', theme !== 'light');
+  htmlEl.classList.toggle('aurora', theme === 'aurora');
+
+  if (metaTheme) {
+    const color = theme === 'aurora' ? '#080910' : (theme === 'dark' ? '#0E0F14' : '#F4F5FA');
+    metaTheme.setAttribute('content', color);
   }
 }
 
-function toggleTheme() {
-  prefs.darkMode = !prefs.darkMode;
+function setTheme(themeName) {
+  if (!['light', 'dark', 'aurora'].includes(themeName)) return;
+  prefs.theme = themeName;
+  prefs.darkMode = themeName !== 'light';
   savePrefs();
   applyTheme();
   render();
-  showToast(prefs.darkMode ? 'Mode Gelap aktif' : 'Mode Terang aktif');
+  const labels = {
+    light: 'Tema Terang aktif',
+    dark: 'Tema Gelap aktif',
+    aurora: 'Tema Aurora Glass aktif'
+  };
+  showToast(labels[themeName]);
+}
+
+function toggleTheme() {
+  const order = ['light', 'dark', 'aurora'];
+  const current = prefs.theme || (prefs.darkMode ? 'dark' : 'light');
+  const next = order[(order.indexOf(current) + 1) % order.length];
+  setTheme(next);
 }
 
 function toggleHideBalances() {
@@ -123,9 +141,12 @@ function renderHeader() {
   const header = document.getElementById('app-header');
   if (!header) return;
 
-  const themeIcon = prefs.darkMode
-    ? '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
-    : '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+  const currentTheme = prefs.theme || (prefs.darkMode ? 'dark' : 'light');
+  const themeIcon = currentTheme === 'aurora'
+    ? '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"></path><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"></path></svg>'
+    : (currentTheme === 'dark'
+      ? '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+      : '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>');
 
   if (ui.activeTab === 'beranda') {
     header.innerHTML = `
@@ -767,6 +788,25 @@ function renderDompet() {
       </div>
       <div class="space-y-2.5">
         ${goalsListHtml}
+      </div>
+    </section>
+
+    <!-- Theme Selector -->
+    <section>
+      <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5 mb-2">Tampilan Tema</h2>
+      <div class="saku-card p-3.5 space-y-2.5">
+        <div class="pill-seg-wrap grid-cols-3">
+          <button type="button" onclick="setTheme('light')" class="pill-seg-btn ${(prefs.theme || 'light') === 'light' ? 'active' : ''}">Terang</button>
+          <button type="button" onclick="setTheme('dark')" class="pill-seg-btn ${prefs.theme === 'dark' ? 'active' : ''}">Gelap</button>
+          <button type="button" onclick="setTheme('aurora')" class="pill-seg-btn ${prefs.theme === 'aurora' ? 'active' : ''}">Aurora</button>
+        </div>
+        <p class="text-[11px] text-[#7A7D8F] dark:text-[#9296AA] px-1">
+          ${prefs.theme === 'aurora'
+            ? 'Aurora Glass: latar gelap dengan aurora bergerak dan kartu kaca transparan.'
+            : (prefs.theme === 'dark'
+              ? 'Gelap: tampilan minimalis hemat baterai untuk kondisi minim cahaya.'
+              : 'Terang: kontras tinggi dan bersih untuk penggunaan siang hari.')}
+        </p>
       </div>
     </section>
 
@@ -1586,6 +1626,7 @@ Object.assign(window, {
   saveTransactionDraft,
   saveUserName,
   setOnboardMode,
+  setTheme,
   setTxDraftCategory,
   setTxDraftType,
   setTxFilter,
