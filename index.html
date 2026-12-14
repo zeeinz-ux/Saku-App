@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Saku" />
@@ -49,7 +49,7 @@
     </div>
 
     <!-- Top Feedback Toast -->
-    <div id="toast" role="status" aria-live="polite" class="ios-toast fixed top-5 left-1/2 z-50 px-4 py-2.5 rounded-full bg-[#181926]/95 dark:bg-[#F4F5FA]/95 text-white dark:text-[#181926] text-[13px] font-medium shadow-lg flex items-center gap-2 whitespace-nowrap">
+    <div id="toast" role="status" aria-live="polite" class="ios-toast fixed top-5 left-1/2 z-50 px-4 py-2.5 rounded-full bg-[#181926]/95 dark:bg-[#F4F5FA]/95 text-white dark:text-[#181926] text-[0.8125rem] font-medium shadow-lg flex items-center gap-2 whitespace-nowrap">
       <span id="toast-icon" class="w-2 h-2 rounded-full bg-[#34C759]"></span>
       <span id="toast-text">Tersimpan</span>
     </div>
@@ -71,7 +71,7 @@
           <path d="M3 9.5L12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20V9.5z"></path>
           <path d="M9 21.5V13h6v8.5"></path>
         </svg>
-        <span class="text-[11px] font-semibold">Beranda</span>
+        <span class="text-[0.6875rem] font-semibold">Beranda</span>
       </button>
 
       <button onclick="switchTab('transaksi')" id="nav-transaksi" class="motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#7A7D8F] dark:text-[#9296AA] transition-colors">
@@ -80,7 +80,7 @@
           <line x1="7" y1="9" x2="17" y2="9"></line>
           <line x1="7" y1="13" x2="13" y2="13"></line>
         </svg>
-        <span class="text-[11px] font-medium">Transaksi</span>
+        <span class="text-[0.6875rem] font-medium">Transaksi</span>
       </button>
 
       <div class="flex items-center justify-center -mt-1.5">
@@ -98,7 +98,7 @@
           <path d="M9 12l2 2 4-4"></path>
           <line x1="8" y1="7" x2="16" y2="7"></line>
         </svg>
-        <span class="text-[11px] font-medium">Anggaran</span>
+        <span class="text-[0.6875rem] font-medium">Anggaran</span>
       </button>
 
       <button onclick="switchTab('dompet')" id="nav-dompet" class="motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#7A7D8F] dark:text-[#9296AA] transition-colors">
@@ -106,7 +106,7 @@
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
-        <span class="text-[11px] font-medium">Dompet</span>
+        <span class="text-[0.6875rem] font-medium">Dompet</span>
       </button>
     </nav>
 

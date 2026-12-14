@@ -122,7 +122,7 @@ function openSettingsModal() {
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          <h2 class="text-[18px] font-bold">Pengaturan</h2>
+          <h2 class="text-[1.125rem] font-bold">Pengaturan</h2>
         </div>
         <button type="button" onclick="closeModal()" aria-label="Tutup pengaturan" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
           <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -135,17 +135,17 @@ function openSettingsModal() {
       <!-- Profile Name -->
       <div class="saku-card px-4 py-3.5 flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <p class="text-[12px] font-medium text-[#7A7D8F] dark:text-[#9296AA]">Nama Panggilan</p>
-          <p class="text-[15px] font-bold truncate">${escapeHtml(state.userName || 'Catatan Saku')}</p>
+          <p class="text-[0.75rem] font-medium text-[#7A7D8F] dark:text-[#9296AA]">Nama Panggilan</p>
+          <p class="text-[0.9375rem] font-bold truncate">${escapeHtml(state.userName || 'Catatan Saku')}</p>
         </div>
-        <button type="button" onclick="openEditNameModal()" class="motion-tap px-3.5 py-2 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-[12px] font-bold shrink-0">
+        <button type="button" onclick="openEditNameModal()" class="motion-tap px-3.5 py-2 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-[0.75rem] font-bold shrink-0">
           Ubah
         </button>
       </div>
 
       <!-- Theme Mode -->
       <div class="space-y-2">
-        <p class="text-[12px] font-bold text-[#7A7D8F] dark:text-[#9296AA] px-0.5">Tampilan Tema</p>
+        <p class="text-[0.75rem] font-bold text-[#7A7D8F] dark:text-[#9296AA] px-0.5">Tampilan Tema</p>
         <div class="pill-seg-wrap grid-cols-4">
           <button type="button" onclick="setTheme('system', true)" class="pill-seg-btn ${currentTheme === 'system' ? 'active' : ''}">Sistem</button>
           <button type="button" onclick="setTheme('light', true)" class="pill-seg-btn ${currentTheme === 'light' ? 'active' : ''}">Terang</button>
@@ -156,14 +156,14 @@ function openSettingsModal() {
 
       <!-- Aurora Multi-Color Palette -->
       <div class="space-y-2">
-        <p class="text-[12px] font-bold text-[#7A7D8F] dark:text-[#9296AA] px-0.5">Warna Aurora</p>
+        <p class="text-[0.75rem] font-bold text-[#7A7D8F] dark:text-[#9296AA] px-0.5">Warna Aurora</p>
         <div class="grid grid-cols-3 gap-2">
           ${palettes.map(p => {
             const active = currentPalette === p.id && currentTheme === 'aurora';
             return `
               <button type="button" onclick="setAuroraPalette('${p.id}')" class="motion-tap saku-card p-2.5 flex flex-col items-center gap-2 transition ${active ? 'ring-2 ring-[#5B5CE6]' : ''}">
                 <span class="w-full h-7 rounded-xl" style="background: ${p.grad};"></span>
-                <span class="text-[12px] font-semibold">${p.label}</span>
+                <span class="text-[0.75rem] font-semibold">${p.label}</span>
               </button>
             `;
           }).join('')}
@@ -174,35 +174,35 @@ function openSettingsModal() {
       <div class="saku-card overflow-hidden">
         <button type="button" onclick="toggleHideBalances(); openSettingsModal();" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
           <div>
-            <p class="text-[14px] font-bold">Samarkan Nominal Saldo</p>
-            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Sembunyikan angka Rp di layar utama</p>
+            <p class="text-[0.875rem] font-bold">Samarkan Nominal Saldo</p>
+            <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA]">Sembunyikan angka Rp di layar utama</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${prefs.hideBalances ? 'bg-[#5B5CE6] text-white' : 'bg-black/[0.06] dark:bg-white/[0.08] text-[#7A7D8F]'}">
+          <span class="px-2.5 py-1 rounded-full text-[0.6875rem] font-bold ${prefs.hideBalances ? 'bg-[#5B5CE6] text-white' : 'bg-black/[0.06] dark:bg-white/[0.08] text-[#7A7D8F]'}">
             ${prefs.hideBalances ? 'Aktif' : 'Nonaktif'}
           </span>
         </button>
         <button type="button" onclick="exportToCSV()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
           <div>
-            <p class="text-[14px] font-bold text-[#5B5CE6]">Unduh Laporan CSV</p>
-            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Ekspor transaksi rapi untuk Excel</p>
+            <p class="text-[0.875rem] font-bold text-[#5B5CE6]">Unduh Laporan CSV</p>
+            <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA]">Ekspor transaksi rapi untuk Excel</p>
           </div>
         </button>
         <button type="button" onclick="openInstallGuideModal()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
           <div>
-            <p class="text-[14px] font-bold">Pasang Aplikasi di HP</p>
-            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Instal PWA ke layar utama</p>
+            <p class="text-[0.875rem] font-bold">Pasang Aplikasi di HP</p>
+            <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA]">Instal PWA ke layar utama</p>
           </div>
         </button>
         <button type="button" onclick="openStartFreshModal()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
           <div>
-            <p class="text-[14px] font-bold">Mulai Baru dari Nol</p>
-            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Kosongkan catatan ke saldo Rp 0</p>
+            <p class="text-[0.875rem] font-bold">Mulai Baru dari Nol</p>
+            <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA]">Kosongkan catatan ke saldo Rp 0</p>
           </div>
         </button>
         <button type="button" onclick="openResetConfirmModal()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left">
           <div>
-            <p class="text-[14px] font-bold text-[#EF4444]">Reset ke Data Contoh</p>
-            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Isi ulang dengan data simulasi awal</p>
+            <p class="text-[0.875rem] font-bold text-[#EF4444]">Reset ke Data Contoh</p>
+            <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA]">Isi ulang dengan data simulasi awal</p>
           </div>
         </button>
       </div>
@@ -235,11 +235,11 @@ function switchTab(tabName) {
     if (t === tabName) {
       btn.className = 'motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#5B5CE6] transition-colors';
       btn.setAttribute('aria-current', 'page');
-      if (label) label.className = 'text-[11px] font-semibold';
+      if (label) label.className = 'text-[0.6875rem] font-semibold';
     } else {
       btn.className = 'motion-tap min-h-[44px] flex flex-col items-center justify-center gap-1 py-1 text-[#7A7D8F] dark:text-[#9296AA] transition-colors';
       btn.removeAttribute('aria-current');
-      if (label) label.className = 'text-[11px] font-medium';
+      if (label) label.className = 'text-[0.6875rem] font-medium';
     }
   });
 
@@ -296,8 +296,8 @@ function renderHeader() {
           </svg>
         </button>
         <div class="flex flex-col items-center justify-center min-w-0 text-center">
-          <span class="text-[11px] font-medium text-[#7A7D8F] dark:text-[#9296AA] leading-tight">${getTimeGreeting()}</span>
-          <span class="text-[15px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA] leading-tight truncate max-w-[180px]">
+          <span class="text-[0.6875rem] font-medium text-[#7A7D8F] dark:text-[#9296AA] leading-tight">${getTimeGreeting()}</span>
+          <span class="text-[0.9375rem] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA] leading-tight truncate max-w-[180px]">
             ${escapeHtml(state.userName || 'Catatan Saku')}
           </span>
         </div>
@@ -314,7 +314,7 @@ function renderHeader() {
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
-        <h1 class="text-[17px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Transaksi</h1>
+        <h1 class="text-[1.0625rem] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Transaksi</h1>
         <button onclick="toggleTxSearch()" aria-label="Cari transaksi" class="motion-tap w-10 h-10 rounded-full ${ui.showTxSearch ? 'bg-[#5B5CE6] text-white' : 'bg-white dark:bg-[#181A22] text-[#181926] dark:text-[#F4F5FA]'} border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center">
           <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
@@ -331,7 +331,7 @@ function renderHeader() {
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
-        <h1 class="text-[17px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Anggaran</h1>
+        <h1 class="text-[1.0625rem] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Anggaran</h1>
         <button onclick="openBudgetGuideModal()" aria-label="Atur semua anggaran" class="motion-tap w-10 h-10 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
           <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="1"></circle>
@@ -349,7 +349,7 @@ function renderHeader() {
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
-        <h1 class="text-[17px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Dompet & Profil</h1>
+        <h1 class="text-[1.0625rem] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Dompet & Profil</h1>
         <button onclick="toggleTheme()" aria-label="Ganti tema" class="motion-tap w-10 h-10 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center text-[#181926] dark:text-[#F4F5FA]">
           ${themeIcon}
         </button>
@@ -379,10 +379,10 @@ function renderBeranda() {
           <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${st.bgLight}; color: ${st.color};">
             ${st.icon}
           </div>
-          <span class="text-[14px] font-semibold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(w.name)}</span>
+          <span class="text-[0.875rem] font-semibold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(w.name)}</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <span class="text-[14px] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA]">${formatRupiah(w.balance)}</span>
+          <span class="text-[0.875rem] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA]">${formatRupiah(w.balance)}</span>
           <svg class="w-4 h-4 text-[#7A7D8F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
@@ -445,13 +445,13 @@ function renderBeranda() {
           <button onclick="toggleDonutSlice(${i})" class="w-full flex items-center justify-between text-left py-1 px-1.5 rounded-lg transition ${isSelected ? 'bg-black/[0.04] dark:bg-white/[0.06]' : ''}">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${item.color};"></span>
-              <span class="text-[12px] font-medium text-[#7A7D8F] dark:text-[#9296AA] truncate">${escapeHtml(item.label)}</span>
+              <span class="text-[0.75rem] font-medium text-[#7A7D8F] dark:text-[#9296AA] truncate">${escapeHtml(item.label)}</span>
             </div>
-            <span class="text-[12px] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA] shrink-0 ml-2">${pct}%</span>
+            <span class="text-[0.75rem] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA] shrink-0 ml-2">${pct}%</span>
           </button>
         `;
       }).join('')
-    : `<p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] leading-relaxed">Belum ada catatan ${targetType === 'expense' ? 'pengeluaran' : 'pemasukan'} di bulan ini.</p>`;
+    : `<p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA] leading-relaxed">Belum ada catatan ${targetType === 'expense' ? 'pengeluaran' : 'pemasukan'} di bulan ini.</p>`;
 
   return `
     <!-- Hero Balance Card -->
@@ -459,13 +459,13 @@ function renderBeranda() {
       <div class="relative z-10 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="text-[13px] font-medium text-white/85">Total Saldo</span>
+            <span class="text-[0.8125rem] font-medium text-white/85">Total Saldo</span>
             <button onclick="toggleHideBalances()" aria-label="Sembunyikan atau tampilkan saldo" class="motion-tap p-1 rounded-full bg-white/15 hover:bg-white/25 transition">
               ${eyeIcon}
             </button>
           </div>
-          <p class="text-[28px] font-bold tracking-tight tabular-nums mt-1 truncate">${formatRupiah(totalBalance)}</p>
-          <div class="flex items-center gap-3 mt-2.5 text-[12px] font-medium text-white/90">
+          <p class="text-[clamp(1.35rem,6vw,1.75rem)] font-bold tracking-tight tabular-nums mt-1 truncate">${formatRupiah(totalBalance)}</p>
+          <div class="flex items-center gap-3 mt-2.5 text-[0.75rem] font-medium text-white/90">
             <span class="inline-flex items-center gap-1">
               <span class="text-[#86EFAC]">↑</span> ${formatCompactRupiah(monthIncome)}
             </span>
@@ -488,8 +488,8 @@ function renderBeranda() {
     <!-- Accounts / Wallets Section -->
     <section>
       <div class="flex items-center justify-between px-0.5 mb-2.5">
-        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Dompet</h2>
-        <button onclick="switchTab('dompet')" class="text-[13px] font-semibold text-[#5B5CE6]">Lihat Semua</button>
+        <h2 class="text-[1rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Dompet</h2>
+        <button onclick="switchTab('dompet')" class="text-[0.8125rem] font-semibold text-[#5B5CE6]">Lihat Semua</button>
       </div>
       <div class="saku-card overflow-hidden">
         ${walletRowsHtml}
@@ -499,8 +499,8 @@ function renderBeranda() {
     <!-- Spending Overview Donut Card -->
     <section>
       <div class="flex items-center justify-between px-0.5 mb-2.5">
-        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Ringkasan Bulan Ini</h2>
-        <button onclick="toggleOverviewType()" class="motion-tap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] text-[12px] font-semibold text-[#181926] dark:text-[#F4F5FA]">
+        <h2 class="text-[1rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Ringkasan Bulan Ini</h2>
+        <button onclick="toggleOverviewType()" class="motion-tap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#181A22] border border-black/[0.06] dark:border-white/[0.08] text-[0.75rem] font-semibold text-[#181926] dark:text-[#F4F5FA]">
           <span>${targetType === 'expense' ? 'Pengeluaran' : 'Pemasukan'}</span>
           <svg class="w-3.5 h-3.5 text-[#7A7D8F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>
@@ -513,8 +513,8 @@ function renderBeranda() {
             ${donutSegmentsHtml}
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2 pointer-events-none">
-            <span class="text-[12px] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA] leading-tight">${centerAmount}</span>
-            <span class="text-[10px] font-medium text-[#7A7D8F] dark:text-[#9296AA] truncate max-w-[72px] mt-0.5">${escapeHtml(centerLabel)}</span>
+            <span class="text-[0.75rem] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA] leading-tight">${centerAmount}</span>
+            <span class="text-[0.625rem] font-medium text-[#7A7D8F] dark:text-[#9296AA] truncate max-w-[72px] mt-0.5">${escapeHtml(centerLabel)}</span>
           </div>
         </div>
         <div class="flex-1 min-w-0 space-y-0.5">
@@ -609,26 +609,26 @@ function renderTransaksi() {
                   ${cat.icon}
                 </div>
                 <div class="min-w-0">
-                  <p class="text-[14px] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(tx.note || cat.label)}</p>
-                  <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] truncate mt-0.5">${subtitle}</p>
+                  <p class="text-[0.875rem] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(tx.note || cat.label)}</p>
+                  <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA] truncate mt-0.5">${subtitle}</p>
                 </div>
               </div>
-              <span class="text-[14px] font-bold tabular-nums shrink-0 ${amountColor}">${sign}${formatRupiah(tx.amount)}</span>
+              <span class="text-[0.875rem] font-bold tabular-nums shrink-0 ${amountColor}">${sign}${formatRupiah(tx.amount)}</span>
             </button>
           `;
         }).join('');
 
         return `
           <div class="space-y-2">
-            <h3 class="text-[13px] font-bold text-[#181926] dark:text-[#F4F5FA] px-1">${formatDateGroupLabel(dateKey)}</h3>
+            <h3 class="text-[0.8125rem] font-bold text-[#181926] dark:text-[#F4F5FA] px-1">${formatDateGroupLabel(dateKey)}</h3>
             <div class="saku-card overflow-hidden">${rows}</div>
           </div>
         `;
       }).join('')
     : `
       <div class="saku-card p-8 text-center space-y-2">
-        <p class="text-[15px] font-bold text-[#181926] dark:text-[#F4F5FA]">Belum Ada Transaksi</p>
-        <p class="text-[13px] text-[#7A7D8F] dark:text-[#9296AA]">Ketuk tombol + di tengah bawah untuk mulai mencatat pemasukan atau pengeluaran.</p>
+        <p class="text-[0.9375rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Belum Ada Transaksi</p>
+        <p class="text-[0.8125rem] text-[#7A7D8F] dark:text-[#9296AA]">Ketuk tombol + di tengah bawah untuk mulai mencatat pemasukan atau pengeluaran.</p>
       </div>
     `;
 
@@ -652,16 +652,16 @@ function renderTransaksi() {
           value="${escapeHtml(ui.txSearchQuery)}"
           oninput="onTxSearchInput(this.value)"
           placeholder="Cari catatan, kategori, atau dompet..."
-          class="w-full text-[14px] bg-transparent focus:outline-none text-[#181926] dark:text-[#F4F5FA]"
+          class="w-full text-[0.875rem] bg-transparent focus:outline-none text-[#181926] dark:text-[#F4F5FA]"
         />
-        ${ui.txSearchQuery ? `<button onclick="onTxSearchInput('')" class="text-[12px] font-semibold text-[#5B5CE6]">Hapus</button>` : ''}
+        ${ui.txSearchQuery ? `<button onclick="onTxSearchInput('')" class="text-[0.75rem] font-semibold text-[#5B5CE6]">Hapus</button>` : ''}
       </div>
     ` : ''}
 
     ${activeWallet ? `
       <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#5B5CE6]/10 border border-[#5B5CE6]/20">
-        <span class="text-[13px] font-semibold text-[#5B5CE6]">Dompet: ${escapeHtml(activeWallet.name)}</span>
-        <button onclick="clearWalletFilter()" class="text-[12px] font-bold text-[#5B5CE6] underline">Tampilkan Semua</button>
+        <span class="text-[0.8125rem] font-semibold text-[#5B5CE6]">Dompet: ${escapeHtml(activeWallet.name)}</span>
+        <button onclick="clearWalletFilter()" class="text-[0.75rem] font-bold text-[#5B5CE6] underline">Tampilkan Semua</button>
       </div>
     ` : ''}
 
@@ -727,13 +727,13 @@ function renderAnggaran() {
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-[14px] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(cat.label)}</p>
-            <span class="text-[13px] font-bold tabular-nums ${pct >= 100 ? 'text-[#EF4444]' : 'text-[#181926] dark:text-[#F4F5FA]'} shrink-0">${pct}%</span>
+            <p class="text-[0.875rem] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(cat.label)}</p>
+            <span class="text-[0.8125rem] font-bold tabular-nums ${pct >= 100 ? 'text-[#EF4444]' : 'text-[#181926] dark:text-[#F4F5FA]'} shrink-0">${pct}%</span>
           </div>
           <div class="mt-1.5 h-1.5 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
             <div class="h-full rounded-full transition-all duration-300" style="width: ${barWidth}%; background: ${barColor};"></div>
           </div>
-          <p class="text-[11px] text-[#7A7D8F] dark:text-[#9296AA] tabular-nums mt-1.5">
+          <p class="text-[0.6875rem] text-[#7A7D8F] dark:text-[#9296AA] tabular-nums mt-1.5">
             ${formatRupiah(spent)} / ${formatRupiah(limit)}
           </p>
         </div>
@@ -744,25 +744,25 @@ function renderAnggaran() {
   return `
     <!-- Monthly Budget Summary Card -->
     <section class="saku-card p-5 space-y-3">
-      <div class="flex items-center justify-between text-[13px] font-medium text-[#7A7D8F] dark:text-[#9296AA]">
+      <div class="flex items-center justify-between text-[0.8125rem] font-medium text-[#7A7D8F] dark:text-[#9296AA]">
         <span>Anggaran Bulanan</span>
         <span>Terpakai</span>
       </div>
       <div class="flex items-baseline justify-between gap-2">
-        <p class="text-[24px] font-bold tracking-tight tabular-nums text-[#181926] dark:text-[#F4F5FA]">${formatRupiah(totalBudget)}</p>
-        <p class="text-[15px] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA]">${formatRupiah(totalSpent)}</p>
+        <p class="text-[1.5rem] font-bold tracking-tight tabular-nums text-[#181926] dark:text-[#F4F5FA]">${formatRupiah(totalBudget)}</p>
+        <p class="text-[0.9375rem] font-bold tabular-nums text-[#181926] dark:text-[#F4F5FA]">${formatRupiah(totalSpent)}</p>
       </div>
       <div class="h-2.5 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
         <div class="h-full rounded-full transition-all duration-300" style="width: ${totalPct}%; background: linear-gradient(90deg, #6EA8FE 0%, #5B5CE6 100%);"></div>
       </div>
-      <p class="text-[12px] font-medium text-[#7A7D8F] dark:text-[#9296AA]">${totalPct}% dari total anggaran bulan ini terpakai</p>
+      <p class="text-[0.75rem] font-medium text-[#7A7D8F] dark:text-[#9296AA]">${totalPct}% dari total anggaran bulan ini terpakai</p>
     </section>
 
     <!-- Categories List -->
     <section class="space-y-2.5">
       <div class="flex items-center justify-between px-0.5">
-        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Kategori</h2>
-        <button onclick="openBudgetGuideModal()" class="text-[13px] font-semibold text-[#5B5CE6]">Atur Batas</button>
+        <h2 class="text-[1rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Kategori</h2>
+        <button onclick="openBudgetGuideModal()" class="text-[0.8125rem] font-semibold text-[#5B5CE6]">Atur Batas</button>
       </div>
       <div class="saku-card overflow-hidden">
         ${categoryCardsHtml}
@@ -779,24 +779,24 @@ function openEditBudgetModal(catId) {
   showModal(`
     <div class="space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-[18px] font-bold">Batas Anggaran ${escapeHtml(cat.label)}</h2>
-        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+        <h2 class="text-[1.125rem] font-bold">Batas Anggaran ${escapeHtml(cat.label)}</h2>
+        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
       </div>
       <div>
-        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1.5">Batas Maksimal per Bulan (Rp)</label>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1.5">Batas Maksimal per Bulan (Rp)</label>
         <div class="saku-card px-4 py-3.5 flex items-center gap-2">
-          <span class="text-[16px] font-bold text-[#7A7D8F]">Rp</span>
+          <span class="text-[1rem] font-bold text-[#7A7D8F]">Rp</span>
           <input
             id="budget-limit-input"
             type="text"
             inputmode="numeric"
             value="${formatInputDigits(currentLimit)}"
             oninput="this.value = formatInputDigits(this.value)"
-            class="w-full text-[20px] font-bold tabular-nums bg-transparent focus:outline-none"
+            class="w-full text-[1.25rem] font-bold tabular-nums bg-transparent focus:outline-none"
           />
         </div>
       </div>
-      <button onclick="saveBudgetLimit('${cat.id}')" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">
+      <button onclick="saveBudgetLimit('${cat.id}')" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[1rem]">
         Simpan Anggaran
       </button>
     </div>
@@ -816,11 +816,11 @@ function saveBudgetLimit(catId) {
 function openBudgetGuideModal() {
   showModal(`
     <div class="space-y-3 py-1">
-      <h2 class="text-[18px] font-bold">Cara Mengatur Anggaran</h2>
-      <p class="text-[14px] text-[#7A7D8F] dark:text-[#9296AA] leading-relaxed">
+      <h2 class="text-[1.125rem] font-bold">Cara Mengatur Anggaran</h2>
+      <p class="text-[0.875rem] text-[#7A7D8F] dark:text-[#9296AA] leading-relaxed">
         Ketuk kartu kategori mana saja di halaman Anggaran untuk menentukan batas pengeluaran maksimal bulan ini. Warna indikator otomatis berubah menjadi oranye saat mencapai 80% dan merah saat melewati batas.
       </p>
-      <button onclick="closeModal()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[15px] mt-2">Mengerti</button>
+      <button onclick="closeModal()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[0.9375rem] mt-2">Mengerti</button>
     </div>
   `);
 }
@@ -838,15 +838,20 @@ function renderDompet() {
             ${st.icon}
           </div>
           <div class="min-w-0">
-            <p class="text-[14px] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(w.name)}</p>
-            <p class="text-[13px] font-semibold tabular-nums text-[#7A7D8F] dark:text-[#9296AA]">${formatRupiah(w.balance)}</p>
+            <p class="text-[0.875rem] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(w.name)}</p>
+            <p class="text-[0.8125rem] font-semibold tabular-nums text-[#7A7D8F] dark:text-[#9296AA]">${formatRupiah(w.balance)}</p>
           </div>
         </div>
-        ${state.wallets.length > 1 ? `
-          <button onclick="deleteWallet('${w.id}')" aria-label="Hapus dompet" class="motion-tap px-2.5 py-1.5 rounded-xl text-[12px] font-semibold text-[#EF4444] bg-[#EF4444]/10">
-            Hapus
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openEditWalletModal('${w.id}')" aria-label="Edit dompet" class="motion-tap px-2.5 py-1.5 rounded-xl text-[0.75rem] font-semibold text-[#5B5CE6] bg-[#5B5CE6]/10">
+            Edit
           </button>
-        ` : ''}
+          ${state.wallets.length > 1 ? `
+            <button onclick="deleteWallet('${w.id}')" aria-label="Hapus dompet" class="motion-tap px-2.5 py-1.5 rounded-xl text-[0.75rem] font-semibold text-[#EF4444] bg-[#EF4444]/10">
+              Hapus
+            </button>
+          ` : ''}
+        </div>
       </div>
     `;
   }).join('');
@@ -858,12 +863,18 @@ function renderDompet() {
           <div class="saku-card p-4 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <p class="text-[15px] font-bold text-[#181926] dark:text-[#F4F5FA]">${escapeHtml(g.name)}</p>
-                <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] tabular-nums mt-0.5">${formatRupiah(g.current)} / ${formatRupiah(g.target)}</p>
+                <p class="text-[0.9375rem] font-bold text-[#181926] dark:text-[#F4F5FA]">${escapeHtml(g.name)}</p>
+                <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA] tabular-nums mt-0.5">${formatRupiah(g.current)} / ${formatRupiah(g.target)}</p>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="openAddGoalDepositModal('${g.id}')" class="motion-tap px-3 py-1.5 rounded-xl bg-[#5B5CE6] text-white text-[12px] font-bold">
+                <button onclick="openAddGoalDepositModal('${g.id}')" class="motion-tap px-3 py-1.5 rounded-xl bg-[#5B5CE6] text-white text-[0.75rem] font-bold">
                   + Tabung
+                </button>
+                <button onclick="openEditGoalModal('${g.id}')" aria-label="Edit target" class="motion-tap p-1.5 rounded-xl text-[#7A7D8F] hover:text-[#5B5CE6]">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
                 </button>
                 <button onclick="deleteGoal('${g.id}')" aria-label="Hapus target" class="motion-tap p-1.5 rounded-xl text-[#7A7D8F] hover:text-[#EF4444]">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -876,13 +887,13 @@ function renderDompet() {
             <div class="h-2 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
               <div class="h-full rounded-full bg-[#5B5CE6]" style="width: ${pct}%;"></div>
             </div>
-            <p class="text-[11px] font-semibold text-[#5B5CE6]">${pct}% tercapai</p>
+            <p class="text-[0.6875rem] font-semibold text-[#5B5CE6]">${pct}% tercapai</p>
           </div>
         `;
       }).join('')
     : `
       <div class="saku-card p-4 text-center">
-        <p class="text-[13px] text-[#7A7D8F] dark:text-[#9296AA]">Belum ada target tabungan. Ketuk + Target untuk mulai menabung.</p>
+        <p class="text-[0.8125rem] text-[#7A7D8F] dark:text-[#9296AA]">Belum ada target tabungan. Ketuk + Target untuk mulai menabung.</p>
       </div>
     `;
 
@@ -890,15 +901,15 @@ function renderDompet() {
     <!-- Profile Banner -->
     <section class="saku-card p-4 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6EA8FE] to-[#5B5CE6] text-white font-bold text-[18px] flex items-center justify-center shrink-0">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6EA8FE] to-[#5B5CE6] text-white font-bold text-[1.125rem] flex items-center justify-center shrink-0">
           ${escapeHtml((state.userName || 'S').charAt(0).toUpperCase())}
         </div>
         <div class="min-w-0">
-          <p class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(state.userName || 'Catatan Saku')}</p>
-          <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Penyimpanan Lokal HP Aktif</p>
+          <p class="text-[1rem] font-bold text-[#181926] dark:text-[#F4F5FA] truncate">${escapeHtml(state.userName || 'Catatan Saku')}</p>
+          <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA]">Penyimpanan Lokal HP Aktif</p>
         </div>
       </div>
-      <button onclick="openSettingsModal()" aria-label="Buka pengaturan" class="motion-tap px-3.5 py-2 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-[12px] font-bold text-[#181926] dark:text-[#F4F5FA] inline-flex items-center gap-1.5 shrink-0">
+      <button onclick="openSettingsModal()" aria-label="Buka pengaturan" class="motion-tap px-3.5 py-2 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-[0.75rem] font-bold text-[#181926] dark:text-[#F4F5FA] inline-flex items-center gap-1.5 shrink-0">
         <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -910,8 +921,8 @@ function renderDompet() {
     <!-- Wallets Management -->
     <section>
       <div class="flex items-center justify-between px-0.5 mb-2">
-        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Daftar Dompet</h2>
-        <button onclick="openAddWalletModal()" class="text-[13px] font-bold text-[#5B5CE6]">+ Dompet Baru</button>
+        <h2 class="text-[1rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Daftar Dompet</h2>
+        <button onclick="openAddWalletModal()" class="text-[0.8125rem] font-bold text-[#5B5CE6]">+ Dompet Baru</button>
       </div>
       <div class="saku-card overflow-hidden">
         ${walletsListHtml}
@@ -921,8 +932,8 @@ function renderDompet() {
     <!-- Savings Goals -->
     <section class="space-y-2.5">
       <div class="flex items-center justify-between px-0.5">
-        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Target Tabungan</h2>
-        <button onclick="openAddGoalModal()" class="text-[13px] font-bold text-[#5B5CE6]">+ Target</button>
+        <h2 class="text-[1rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Target Tabungan</h2>
+        <button onclick="openAddGoalModal()" class="text-[0.8125rem] font-bold text-[#5B5CE6]">+ Target</button>
       </div>
       <div class="space-y-2.5">
         ${goalsListHtml}
@@ -932,8 +943,8 @@ function renderDompet() {
     <!-- Theme & Settings -->
     <section>
       <div class="flex items-center justify-between px-0.5 mb-2">
-        <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA]">Tampilan Tema</h2>
-        <button onclick="openSettingsModal()" class="text-[13px] font-bold text-[#5B5CE6]">Pengaturan Lengkap</button>
+        <h2 class="text-[1rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Tampilan Tema</h2>
+        <button onclick="openSettingsModal()" class="text-[0.8125rem] font-bold text-[#5B5CE6]">Pengaturan Lengkap</button>
       </div>
       <div class="saku-card p-3.5 space-y-2.5">
         <div class="pill-seg-wrap grid-cols-4">
@@ -942,7 +953,7 @@ function renderDompet() {
           <button type="button" onclick="setTheme('dark')" class="pill-seg-btn ${prefs.theme === 'dark' ? 'active' : ''}">Gelap</button>
           <button type="button" onclick="setTheme('aurora')" class="pill-seg-btn ${prefs.theme === 'aurora' ? 'active' : ''}">Aurora</button>
         </div>
-        <p class="text-[11px] text-[#7A7D8F] dark:text-[#9296AA] px-1">
+        <p class="text-[0.6875rem] text-[#7A7D8F] dark:text-[#9296AA] px-1">
           ${(prefs.theme || 'system') === 'system'
             ? 'Sistem: otomatis mengikuti mode Terang atau Gelap di pengaturan HP.'
             : (prefs.theme === 'aurora'
@@ -956,13 +967,13 @@ function renderDompet() {
 
     <!-- Install PWA on Phone -->
     <section>
-      <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5 mb-2">Pasang Aplikasi di HP</h2>
+      <h2 class="text-[1rem] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5 mb-2">Pasang Aplikasi di HP</h2>
       <div class="saku-card p-4 flex items-center justify-between gap-3">
         <div>
-          <p class="text-[14px] font-bold text-[#181926] dark:text-[#F4F5FA]">Tambah ke Layar Utama</p>
-          <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] mt-0.5">Buka layar penuh tanpa bilah browser di iOS & Android</p>
+          <p class="text-[0.875rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Tambah ke Layar Utama</p>
+          <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA] mt-0.5">Buka layar penuh tanpa bilah browser di iOS & Android</p>
         </div>
-        <button onclick="openInstallGuideModal()" class="motion-tap px-4 py-2.5 rounded-xl bg-[#5B5CE6] text-white text-[13px] font-bold shrink-0">
+        <button onclick="openInstallGuideModal()" class="motion-tap px-4 py-2.5 rounded-xl bg-[#5B5CE6] text-white text-[0.8125rem] font-bold shrink-0">
           Pasang
         </button>
       </div>
@@ -970,12 +981,12 @@ function renderDompet() {
 
     <!-- Data & Backup -->
     <section>
-      <h2 class="text-[16px] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5 mb-2">Cadangan & Pengaturan</h2>
+      <h2 class="text-[1rem] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5 mb-2">Cadangan & Pengaturan</h2>
       <div class="saku-card overflow-hidden">
         <button onclick="exportToCSV()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
           <div>
-            <p class="text-[14px] font-bold text-[#5B5CE6]">Unduh Laporan CSV</p>
-            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Simpan semua catatan ke file Excel atau Sheets</p>
+            <p class="text-[0.875rem] font-bold text-[#5B5CE6]">Unduh Laporan CSV</p>
+            <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA]">Simpan semua catatan ke file Excel atau Sheets</p>
           </div>
           <svg class="w-5 h-5 text-[#5B5CE6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -985,14 +996,14 @@ function renderDompet() {
         </button>
         <button onclick="openStartFreshModal()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left hairline-b">
           <div>
-            <p class="text-[14px] font-bold text-[#181926] dark:text-[#F4F5FA]">Mulai Baru dari Nol</p>
-            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Hapus semua catatan dan mulai dengan saldo Rp 0</p>
+            <p class="text-[0.875rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Mulai Baru dari Nol</p>
+            <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA]">Hapus semua catatan dan mulai dengan saldo Rp 0</p>
           </div>
         </button>
         <button onclick="openResetConfirmModal()" class="motion-tap w-full px-4 py-3.5 flex items-center justify-between text-left">
           <div>
-            <p class="text-[14px] font-bold text-[#EF4444]">Reset ke Data Contoh</p>
-            <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA]">Isi ulang dengan data simulasi awal</p>
+            <p class="text-[0.875rem] font-bold text-[#EF4444]">Reset ke Data Contoh</p>
+            <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA]">Isi ulang dengan data simulasi awal</p>
           </div>
         </button>
       </div>
@@ -1004,8 +1015,8 @@ function openEditNameModal() {
   showModal(`
     <div class="space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-[18px] font-bold">Ubah Nama Panggilan</h2>
-        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+        <h2 class="text-[1.125rem] font-bold">Ubah Nama Panggilan</h2>
+        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
       </div>
       <div class="saku-card px-4 py-3.5">
         <input
@@ -1013,10 +1024,10 @@ function openEditNameModal() {
           type="text"
           value="${escapeHtml(state.userName || '')}"
           placeholder="Masukkan nama panggilan"
-          class="w-full text-[16px] font-bold bg-transparent focus:outline-none"
+          class="w-full text-[1rem] font-bold bg-transparent focus:outline-none"
         />
       </div>
-      <button onclick="saveUserName()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">Simpan Nama</button>
+      <button onclick="saveUserName()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[1rem]">Simpan Nama</button>
     </div>
   `);
 }
@@ -1039,23 +1050,23 @@ function openAddWalletModal() {
   showModal(`
     <div class="space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-[18px] font-bold">Tambah Dompet Baru</h2>
-        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+        <h2 class="text-[1.125rem] font-bold">Tambah Dompet Baru</h2>
+        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
       </div>
       <div>
-        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Nama Dompet / Bank</label>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Nama Dompet / Bank</label>
         <div class="saku-card px-4 py-3">
-          <input id="new-wallet-name" type="text" placeholder="Contoh: Bank Mandiri, OVO, Dana" class="w-full text-[15px] font-semibold bg-transparent focus:outline-none" />
+          <input id="new-wallet-name" type="text" placeholder="Contoh: Bank Mandiri, OVO, Dana" class="w-full text-[0.9375rem] font-semibold bg-transparent focus:outline-none" />
         </div>
       </div>
       <div>
-        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Saldo Awal (Rp)</label>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Saldo Awal (Rp)</label>
         <div class="saku-card px-4 py-3 flex items-center gap-2">
-          <span class="text-[15px] font-bold text-[#7A7D8F]">Rp</span>
-          <input id="new-wallet-balance" type="text" inputmode="numeric" placeholder="0" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[18px] font-bold tabular-nums bg-transparent focus:outline-none" />
+          <span class="text-[0.9375rem] font-bold text-[#7A7D8F]">Rp</span>
+          <input id="new-wallet-balance" type="text" inputmode="numeric" placeholder="0" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[1.125rem] font-bold tabular-nums bg-transparent focus:outline-none" />
         </div>
       </div>
-      <button onclick="createNewWallet()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">Simpan Dompet</button>
+      <button onclick="createNewWallet()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[1rem]">Simpan Dompet</button>
     </div>
   `);
 }
@@ -1092,27 +1103,143 @@ function deleteWallet(walletId) {
   showToast('Dompet dihapus');
 }
 
+function openEditWalletModal(walletId) {
+  const wallet = state.wallets.find(w => w.id === walletId);
+  if (!wallet) return;
+  const balFormatted = Number(wallet.balance) > 0 ? formatInputDigits(wallet.balance) : '0';
+  showModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[1.125rem] font-bold">Edit Dompet</h2>
+        <button type="button" onclick="closeModal()" aria-label="Tutup" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Nama Dompet / Bank</label>
+        <div class="saku-card px-4 py-3">
+          <input id="edit-wallet-name" type="text" value="${escapeHtml(wallet.name)}" class="w-full text-[0.9375rem] font-semibold bg-transparent focus:outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Saldo Saat Ini (Rp)</label>
+        <div class="saku-card px-4 py-3 flex items-center gap-2">
+          <span class="text-[0.9375rem] font-bold text-[#7A7D8F]">Rp</span>
+          <input id="edit-wallet-balance" type="text" inputmode="numeric" value="${balFormatted}" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[1.125rem] font-bold tabular-nums bg-transparent focus:outline-none" />
+        </div>
+      </div>
+      <div class="space-y-2.5">
+        <button type="button" onclick="saveEditedWallet('${wallet.id}')" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[1rem]">Simpan Perubahan</button>
+        ${state.wallets.length > 1 ? `
+          <button type="button" onclick="deleteWallet('${wallet.id}'); closeModal();" class="motion-tap w-full py-3 rounded-2xl bg-[#EF4444]/10 text-[#EF4444] font-bold text-[0.875rem]">Hapus Dompet Ini</button>
+        ` : ''}
+      </div>
+    </div>
+  `);
+}
+
+function saveEditedWallet(walletId) {
+  const wallet = state.wallets.find(w => w.id === walletId);
+  if (!wallet) return;
+  const name = (document.getElementById('edit-wallet-name')?.value || '').trim();
+  if (!name) {
+    showToast('Nama dompet tidak boleh kosong', true);
+    return;
+  }
+  const balance = parseFormattedDigits(document.getElementById('edit-wallet-balance')?.value || '0');
+  wallet.name = name;
+  wallet.balance = balance;
+  saveState(state);
+  closeModal();
+  render();
+  showToast('Dompet diperbarui');
+}
+
+function openEditGoalModal(goalId) {
+  const goal = state.goals.find(g => g.id === goalId);
+  if (!goal) return;
+  showModal(`
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[1.125rem] font-bold">Edit Target Tabungan</h2>
+        <button type="button" onclick="closeModal()" aria-label="Tutup" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Nama Target</label>
+        <div class="saku-card px-4 py-3">
+          <input id="edit-goal-name" type="text" value="${escapeHtml(goal.name)}" class="w-full text-[0.9375rem] font-semibold bg-transparent focus:outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Terkumpul Saat Ini (Rp)</label>
+        <div class="saku-card px-4 py-3 flex items-center gap-2">
+          <span class="text-[0.9375rem] font-bold text-[#7A7D8F]">Rp</span>
+          <input id="edit-goal-current" type="text" inputmode="numeric" value="${formatInputDigits(goal.current)}" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[1.125rem] font-bold tabular-nums bg-transparent focus:outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Target Nominal (Rp)</label>
+        <div class="saku-card px-4 py-3 flex items-center gap-2">
+          <span class="text-[0.9375rem] font-bold text-[#7A7D8F]">Rp</span>
+          <input id="edit-goal-target" type="text" inputmode="numeric" value="${formatInputDigits(goal.target)}" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[1.125rem] font-bold tabular-nums bg-transparent focus:outline-none" />
+        </div>
+      </div>
+      <div class="space-y-2.5">
+        <button type="button" onclick="saveEditedGoal('${goal.id}')" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[1rem]">Simpan Target</button>
+        <button type="button" onclick="deleteGoal('${goal.id}'); closeModal();" class="motion-tap w-full py-3 rounded-2xl bg-[#EF4444]/10 text-[#EF4444] font-bold text-[0.875rem]">Hapus Target Ini</button>
+      </div>
+    </div>
+  `);
+}
+
+function saveEditedGoal(goalId) {
+  const goal = state.goals.find(g => g.id === goalId);
+  if (!goal) return;
+  const name = (document.getElementById('edit-goal-name')?.value || '').trim();
+  const current = parseFormattedDigits(document.getElementById('edit-goal-current')?.value || '0');
+  const target = parseFormattedDigits(document.getElementById('edit-goal-target')?.value || '0');
+  if (!name || target <= 0) {
+    showToast('Lengkapi nama dan target nominal', true);
+    return;
+  }
+  goal.name = name;
+  goal.current = current;
+  goal.target = target;
+  saveState(state);
+  closeModal();
+  render();
+  showToast('Target diperbarui');
+}
+
 function openAddGoalModal() {
   showModal(`
     <div class="space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-[18px] font-bold">Target Tabungan Baru</h2>
-        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+        <h2 class="text-[1.125rem] font-bold">Target Tabungan Baru</h2>
+        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
       </div>
       <div>
-        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Nama Target</label>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Nama Target</label>
         <div class="saku-card px-4 py-3">
-          <input id="new-goal-name" type="text" placeholder="Contoh: Dana Darurat, Beli Laptop" class="w-full text-[15px] font-semibold bg-transparent focus:outline-none" />
+          <input id="new-goal-name" type="text" placeholder="Contoh: Dana Darurat, Beli Laptop" class="w-full text-[0.9375rem] font-semibold bg-transparent focus:outline-none" />
         </div>
       </div>
       <div>
-        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Nominal Target (Rp)</label>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Nominal Target (Rp)</label>
         <div class="saku-card px-4 py-3 flex items-center gap-2">
-          <span class="text-[15px] font-bold text-[#7A7D8F]">Rp</span>
-          <input id="new-goal-target" type="text" inputmode="numeric" placeholder="5.000.000" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[18px] font-bold tabular-nums bg-transparent focus:outline-none" />
+          <span class="text-[0.9375rem] font-bold text-[#7A7D8F]">Rp</span>
+          <input id="new-goal-target" type="text" inputmode="numeric" placeholder="5.000.000" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[1.125rem] font-bold tabular-nums bg-transparent focus:outline-none" />
         </div>
       </div>
-      <button onclick="createNewGoal()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">Simpan Target</button>
+      <button onclick="createNewGoal()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[1rem]">Simpan Target</button>
     </div>
   `);
 }
@@ -1143,14 +1270,14 @@ function openAddGoalDepositModal(goalId) {
   showModal(`
     <div class="space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-[18px] font-bold">Tabung ke ${escapeHtml(goal.name)}</h2>
-        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+        <h2 class="text-[1.125rem] font-bold">Tabung ke ${escapeHtml(goal.name)}</h2>
+        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
       </div>
       <div class="saku-card px-4 py-3.5 flex items-center gap-2">
-        <span class="text-[16px] font-bold text-[#7A7D8F]">Rp</span>
-        <input id="goal-deposit-input" type="text" inputmode="numeric" placeholder="100.000" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[20px] font-bold tabular-nums bg-transparent focus:outline-none" />
+        <span class="text-[1rem] font-bold text-[#7A7D8F]">Rp</span>
+        <input id="goal-deposit-input" type="text" inputmode="numeric" placeholder="100.000" oninput="this.value = formatInputDigits(this.value)" class="w-full text-[1.25rem] font-bold tabular-nums bg-transparent focus:outline-none" />
       </div>
-      <button onclick="saveGoalDeposit('${goal.id}')" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">Tambah Tabungan</button>
+      <button onclick="saveGoalDeposit('${goal.id}')" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[1rem]">Tambah Tabungan</button>
     </div>
   `);
 }
@@ -1238,7 +1365,7 @@ function renderTransactionModalBody() {
   const categoryGridHtml = !isTransfer
     ? `
       <div>
-        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-2">Kategori</label>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-2">Kategori</label>
         <div id="tx-category-grid" class="grid grid-cols-4 gap-2">
           ${catList.map(c => {
             const active = txDraft.category === c.id;
@@ -1247,7 +1374,7 @@ function renderTransactionModalBody() {
                 <span class="w-8 h-8 rounded-full flex items-center justify-center" style="background-color: ${c.bgLight}; color: ${c.color};">
                   ${c.icon}
                 </span>
-                <span class="text-[11px] font-semibold leading-tight truncate w-full">${escapeHtml(c.label.split(' ')[0])}</span>
+                <span class="text-[0.6875rem] font-semibold leading-tight truncate w-full">${escapeHtml(c.label.split(' ')[0])}</span>
               </button>
             `;
           }).join('')}
@@ -1267,7 +1394,7 @@ function renderTransactionModalBody() {
   showModal(`
     <div class="space-y-4">
       <div class="modal-sticky-header sticky top-0 z-10 -mx-5 px-5 pt-1 pb-2.5 flex items-center justify-between">
-        <h2 class="text-[18px] font-bold">${txDraft.editId ? 'Edit Transaksi' : 'Catat Transaksi'}</h2>
+        <h2 class="text-[1.125rem] font-bold">${txDraft.editId ? 'Edit Transaksi' : 'Catat Transaksi'}</h2>
         <button type="button" onclick="closeModal()" aria-label="Tutup modal transaksi" class="motion-tap w-8 h-8 rounded-full bg-black/[0.06] dark:bg-white/[0.10] flex items-center justify-center text-[#7A7D8F] dark:text-[#F4F5FA]">
           <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1286,7 +1413,7 @@ function renderTransactionModalBody() {
       <!-- Nominal Input -->
       <div class="saku-card p-4 space-y-3">
         <div class="flex items-center gap-2">
-          <span class="text-[20px] font-bold text-[#7A7D8F]">Rp</span>
+          <span class="text-[1.25rem] font-bold text-[#7A7D8F]">Rp</span>
           <input
             id="tx-amount-input"
             type="text"
@@ -1294,14 +1421,14 @@ function renderTransactionModalBody() {
             value="${amountFormatted}"
             oninput="onTxAmountInput(this)"
             placeholder="0"
-            class="w-full text-[28px] font-bold tabular-nums bg-transparent focus:outline-none"
+            class="w-full text-[clamp(1.35rem,6vw,1.75rem)] font-bold tabular-nums bg-transparent focus:outline-none"
           />
         </div>
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
-          <button type="button" onclick="addQuickAmount(10000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[12px] font-semibold shrink-0">+10rb</button>
-          <button type="button" onclick="addQuickAmount(25000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[12px] font-semibold shrink-0">+25rb</button>
-          <button type="button" onclick="addQuickAmount(50000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[12px] font-semibold shrink-0">+50rb</button>
-          <button type="button" onclick="addQuickAmount(100000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[12px] font-semibold shrink-0">+100rb</button>
+          <button type="button" onclick="addQuickAmount(10000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[0.75rem] font-semibold shrink-0">+10rb</button>
+          <button type="button" onclick="addQuickAmount(25000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[0.75rem] font-semibold shrink-0">+25rb</button>
+          <button type="button" onclick="addQuickAmount(50000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[0.75rem] font-semibold shrink-0">+50rb</button>
+          <button type="button" onclick="addQuickAmount(100000)" class="motion-tap px-3 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[0.75rem] font-semibold shrink-0">+100rb</button>
         </div>
       </div>
 
@@ -1310,54 +1437,54 @@ function renderTransactionModalBody() {
       <!-- Wallet & Date Selectors -->
       <div class="grid ${isTransfer ? 'grid-cols-2' : 'grid-cols-2'} gap-2.5">
         <div>
-          <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">${isTransfer ? 'Dari Dompet' : 'Dompet'}</label>
-          <select onchange="txDraft.walletId = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[13px] font-semibold focus:outline-none">
+          <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">${isTransfer ? 'Dari Dompet' : 'Dompet'}</label>
+          <select onchange="txDraft.walletId = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[0.8125rem] font-semibold focus:outline-none">
             ${walletOptionsHtml}
           </select>
         </div>
         ${isTransfer ? `
           <div>
-            <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Ke Dompet</label>
-            <select onchange="txDraft.toWalletId = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[13px] font-semibold focus:outline-none">
+            <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Ke Dompet</label>
+            <select onchange="txDraft.toWalletId = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[0.8125rem] font-semibold focus:outline-none">
               ${toWalletOptionsHtml}
             </select>
           </div>
         ` : `
           <div>
-            <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Tanggal</label>
-            <input type="date" value="${txDraft.date}" onchange="txDraft.date = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[13px] font-semibold focus:outline-none" />
+            <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Tanggal</label>
+            <input type="date" value="${txDraft.date}" onchange="txDraft.date = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[0.8125rem] font-semibold focus:outline-none" />
           </div>
         `}
       </div>
 
       ${isTransfer ? `
         <div>
-          <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Tanggal</label>
-          <input type="date" value="${txDraft.date}" onchange="txDraft.date = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[13px] font-semibold focus:outline-none" />
+          <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Tanggal</label>
+          <input type="date" value="${txDraft.date}" onchange="txDraft.date = this.value" class="w-full px-3 py-3 rounded-2xl bg-white dark:bg-[#232633] border border-black/[0.06] dark:border-white/[0.08] text-[0.8125rem] font-semibold focus:outline-none" />
         </div>
       ` : ''}
 
       <!-- Note Input -->
       <div>
-        <label class="block text-[12px] font-semibold text-[#7A7D8F] mb-1">Catatan (Opsional)</label>
+        <label class="block text-[0.75rem] font-semibold text-[#7A7D8F] mb-1">Catatan (Opsional)</label>
         <div class="saku-card px-4 py-3">
           <input
             type="text"
             value="${escapeHtml(txDraft.note)}"
             oninput="txDraft.note = this.value"
             placeholder="Contoh: Makan siang, Beli bensin, Gaji"
-            class="w-full text-[14px] font-medium bg-transparent focus:outline-none"
+            class="w-full text-[0.875rem] font-medium bg-transparent focus:outline-none"
           />
         </div>
       </div>
 
       <!-- Save & Delete Actions -->
       <div class="pt-1 space-y-2.5">
-        <button type="button" onclick="saveTransactionDraft()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px] shadow-[0_8px_20px_rgba(91,92,230,0.34)]">
+        <button type="button" onclick="saveTransactionDraft()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[1rem] shadow-[0_8px_20px_rgba(91,92,230,0.34)]">
           Simpan Transaksi
         </button>
         ${txDraft.editId ? `
-          <button type="button" onclick="deleteTransaction('${txDraft.editId}')" class="motion-tap w-full py-3 rounded-2xl bg-[#EF4444]/10 text-[#EF4444] font-bold text-[14px]">
+          <button type="button" onclick="deleteTransaction('${txDraft.editId}')" class="motion-tap w-full py-3 rounded-2xl bg-[#EF4444]/10 text-[#EF4444] font-bold text-[0.875rem]">
             Hapus Transaksi Ini
           </button>
         ` : ''}
@@ -1483,11 +1610,11 @@ function deleteTransaction(txId) {
 function openResetConfirmModal() {
   showModal(`
     <div class="text-center space-y-3 py-2">
-      <h2 class="text-[18px] font-bold">Reset ke Data Contoh?</h2>
-      <p class="text-[14px] text-[#7A7D8F] dark:text-[#9296AA]">Catatan saat ini akan diganti dengan data simulasi awal.</p>
+      <h2 class="text-[1.125rem] font-bold">Reset ke Data Contoh?</h2>
+      <p class="text-[0.875rem] text-[#7A7D8F] dark:text-[#9296AA]">Catatan saat ini akan diganti dengan data simulasi awal.</p>
       <div class="pt-3 space-y-2.5">
-        <button onclick="executeResetDemo()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#EF4444] text-white font-bold text-[16px]">Ya, Reset Data</button>
-        <button onclick="closeModal()" class="motion-tap w-full py-3 rounded-2xl bg-black/[0.05] dark:bg-white/[0.1] font-semibold text-[15px]">Batal</button>
+        <button onclick="executeResetDemo()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#EF4444] text-white font-bold text-[1rem]">Ya, Reset Data</button>
+        <button onclick="closeModal()" class="motion-tap w-full py-3 rounded-2xl bg-black/[0.05] dark:bg-white/[0.1] font-semibold text-[0.9375rem]">Batal</button>
       </div>
     </div>
   `);
@@ -1507,11 +1634,11 @@ function executeResetDemo() {
 function openStartFreshModal() {
   showModal(`
     <div class="text-center space-y-3 py-2">
-      <h2 class="text-[18px] font-bold">Mulai Baru dari Nol?</h2>
-      <p class="text-[14px] text-[#7A7D8F] dark:text-[#9296AA]">Semua riwayat transaksi dan target akan dikosongkan menjadi Rp 0 agar Anda bisa mulai mencatat keuangan pribadi dari awal.</p>
+      <h2 class="text-[1.125rem] font-bold">Mulai Baru dari Nol?</h2>
+      <p class="text-[0.875rem] text-[#7A7D8F] dark:text-[#9296AA]">Semua riwayat transaksi dan target akan dikosongkan menjadi Rp 0 agar Anda bisa mulai mencatat keuangan pribadi dari awal.</p>
       <div class="pt-3 space-y-2.5">
-        <button onclick="executeStartFresh()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px]">Ya, Kosongkan Sekarang</button>
-        <button onclick="closeModal()" class="motion-tap w-full py-3 rounded-2xl bg-black/[0.05] dark:bg-white/[0.1] font-semibold text-[15px]">Batal</button>
+        <button onclick="executeStartFresh()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[1rem]">Ya, Kosongkan Sekarang</button>
+        <button onclick="closeModal()" class="motion-tap w-full py-3 rounded-2xl bg-black/[0.05] dark:bg-white/[0.1] font-semibold text-[0.9375rem]">Batal</button>
       </div>
     </div>
   `);
@@ -1556,19 +1683,19 @@ function openInstallGuideModal() {
   showModal(`
     <div class="space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-[18px] font-bold">Pasang Saku di Layar Utama</h2>
-        <button onclick="closeModal()" class="text-[14px] font-semibold text-[#7A7D8F]">Tutup</button>
+        <h2 class="text-[1.125rem] font-bold">Pasang Saku di Layar Utama</h2>
+        <button onclick="closeModal()" class="text-[0.875rem] font-semibold text-[#7A7D8F]">Tutup</button>
       </div>
       ${canPrompt ? `
-        <button onclick="triggerNativeInstall()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[15px]">
+        <button onclick="triggerNativeInstall()" class="motion-tap w-full py-3.5 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[0.9375rem]">
           Instal Sekarang ke HP
         </button>
       ` : ''}
-      <div class="saku-card p-4 space-y-2.5 text-[13px] leading-relaxed">
+      <div class="saku-card p-4 space-y-2.5 text-[0.8125rem] leading-relaxed">
         <p class="font-bold text-[#181926] dark:text-[#F4F5FA]">1. iPhone / iPad (Safari)</p>
         <p class="text-[#7A7D8F] dark:text-[#9296AA]">Buka halaman ini di Safari, ketuk ikon <strong>Bagikan (Share)</strong> di bawah layar, lalu pilih <strong>Tambah ke Layar Utama</strong>.</p>
       </div>
-      <div class="saku-card p-4 space-y-2.5 text-[13px] leading-relaxed">
+      <div class="saku-card p-4 space-y-2.5 text-[0.8125rem] leading-relaxed">
         <p class="font-bold text-[#181926] dark:text-[#F4F5FA]">2. Android (Google Chrome)</p>
         <p class="text-[#7A7D8F] dark:text-[#9296AA]">Ketuk menu <strong>titik tiga (⋮)</strong> di pojok kanan atas Chrome, lalu pilih <strong>Instal Aplikasi</strong> atau <strong>Tambahkan ke Layar Utama</strong>.</p>
       </div>
@@ -1607,8 +1734,8 @@ function renderOnboarding() {
           />
         </div>
         <div>
-          <h1 class="text-[26px] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Selamat Datang di Saku</h1>
-          <p class="text-[14px] text-[#7A7D8F] dark:text-[#9296AA] mt-1 leading-relaxed">
+          <h1 class="text-[1.625rem] font-bold tracking-tight text-[#181926] dark:text-[#F4F5FA]">Selamat Datang di Saku</h1>
+          <p class="text-[0.875rem] text-[#7A7D8F] dark:text-[#9296AA] mt-1 leading-relaxed">
             Catat pemasukan dan pengeluaran harian secara manual. Semua data tersimpan lokal dan aman di HP Anda.
           </p>
         </div>
@@ -1616,7 +1743,7 @@ function renderOnboarding() {
 
       <!-- Step 1: Name Input -->
       <div class="space-y-2">
-        <label for="onboard-name-input" class="block text-[13px] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5">
+        <label for="onboard-name-input" class="block text-[0.8125rem] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5">
           Nama Panggilan Anda
         </label>
         <div class="saku-card px-4 py-3.5">
@@ -1626,14 +1753,14 @@ function renderOnboarding() {
             value="${escapeHtml(onboardDraft.name)}"
             oninput="onboardDraft.name = this.value"
             placeholder="Contoh: Raka, Dina, Budi"
-            class="w-full text-[15px] font-semibold bg-transparent text-[#181926] dark:text-[#F4F5FA] placeholder-[#7A7D8F]/70 focus:outline-none"
+            class="w-full text-[0.9375rem] font-semibold bg-transparent text-[#181926] dark:text-[#F4F5FA] placeholder-[#7A7D8F]/70 focus:outline-none"
           />
         </div>
       </div>
 
       <!-- Step 2: Start Mode Choice -->
       <div class="space-y-2.5">
-        <label class="block text-[13px] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5">
+        <label class="block text-[0.8125rem] font-bold text-[#181926] dark:text-[#F4F5FA] px-0.5">
           Pilih Cara Mulai
         </label>
 
@@ -1641,8 +1768,8 @@ function renderOnboarding() {
         <div onclick="setOnboardMode('zero')" class="motion-tap saku-card p-4 cursor-pointer transition ${onboardDraft.mode === 'zero' ? 'ring-2 ring-[#5B5CE6] bg-[#5B5CE6]/[0.03]' : ''}">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <p class="text-[15px] font-bold text-[#181926] dark:text-[#F4F5FA]">Mulai dari Nol (Catatan Baru)</p>
-              <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] mt-0.5">Siapkan dompet utama Anda dan mulai catat transaksi secara mandiri.</p>
+              <p class="text-[0.9375rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Mulai dari Nol (Catatan Baru)</p>
+              <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA] mt-0.5">Siapkan dompet utama Anda dan mulai catat transaksi secara mandiri.</p>
             </div>
             <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${onboardDraft.mode === 'zero' ? 'border-[#5B5CE6]' : 'border-[#7A7D8F]/40'}">
               ${onboardDraft.mode === 'zero' ? '<span class="w-2.5 h-2.5 rounded-full bg-[#5B5CE6]"></span>' : ''}
@@ -1652,24 +1779,24 @@ function renderOnboarding() {
           ${onboardDraft.mode === 'zero' ? `
             <div onclick="event.stopPropagation()" class="mt-3.5 pt-3.5 hairline-t grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-semibold text-[#7A7D8F] mb-1">Nama Dompet Utama</label>
+                <label class="block text-[0.6875rem] font-semibold text-[#7A7D8F] mb-1">Nama Dompet Utama</label>
                 <input
                   type="text"
                   value="${escapeHtml(onboardDraft.walletName)}"
                   oninput="onboardDraft.walletName = this.value"
                   placeholder="Dompet Utama"
-                  class="w-full px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] text-[13px] font-semibold focus:outline-none"
+                  class="w-full px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] text-[0.8125rem] font-semibold focus:outline-none"
                 />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-[#7A7D8F] mb-1">Saldo Awal (Rp)</label>
+                <label class="block text-[0.6875rem] font-semibold text-[#7A7D8F] mb-1">Saldo Awal (Rp)</label>
                 <input
                   type="text"
                   inputmode="numeric"
                   value="${initFormatted}"
                   oninput="onboardDraft.initialBalance = parseFormattedDigits(this.value); this.value = onboardDraft.initialBalance > 0 ? formatInputDigits(onboardDraft.initialBalance) : '';"
                   placeholder="0"
-                  class="w-full px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] text-[13px] font-bold tabular-nums focus:outline-none"
+                  class="w-full px-3 py-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] text-[0.8125rem] font-bold tabular-nums focus:outline-none"
                 />
               </div>
             </div>
@@ -1680,8 +1807,8 @@ function renderOnboarding() {
         <div onclick="setOnboardMode('demo')" class="motion-tap saku-card p-4 cursor-pointer transition ${onboardDraft.mode === 'demo' ? 'ring-2 ring-[#5B5CE6] bg-[#5B5CE6]/[0.03]' : ''}">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <p class="text-[15px] font-bold text-[#181926] dark:text-[#F4F5FA]">Pakai Data Contoh</p>
-              <p class="text-[12px] text-[#7A7D8F] dark:text-[#9296AA] mt-0.5">Terisi contoh transaksi & anggaran untuk melihat tampilan grafik langsung.</p>
+              <p class="text-[0.9375rem] font-bold text-[#181926] dark:text-[#F4F5FA]">Pakai Data Contoh</p>
+              <p class="text-[0.75rem] text-[#7A7D8F] dark:text-[#9296AA] mt-0.5">Terisi contoh transaksi & anggaran untuk melihat tampilan grafik langsung.</p>
             </div>
             <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${onboardDraft.mode === 'demo' ? 'border-[#5B5CE6]' : 'border-[#7A7D8F]/40'}">
               ${onboardDraft.mode === 'demo' ? '<span class="w-2.5 h-2.5 rounded-full bg-[#5B5CE6]"></span>' : ''}
@@ -1693,10 +1820,10 @@ function renderOnboarding() {
 
     <!-- Submit CTA -->
     <div class="pt-6 space-y-2.5">
-      <button onclick="completeOnboarding()" class="motion-tap w-full py-4 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[16px] shadow-[0_10px_24px_rgba(91,92,230,0.34)]">
+      <button onclick="completeOnboarding()" class="motion-tap w-full py-4 rounded-2xl bg-[#5B5CE6] text-white font-bold text-[1rem] shadow-[0_10px_24px_rgba(91,92,230,0.34)]">
         Mulai Gunakan Saku
       </button>
-      <p class="text-[11px] text-center text-[#7A7D8F] dark:text-[#9296AA]">
+      <p class="text-[0.6875rem] text-center text-[#7A7D8F] dark:text-[#9296AA]">
         Pencatatan dilakukan manual tanpa menautkan rekening bank.
       </p>
     </div>
@@ -1764,7 +1891,9 @@ Object.assign(window, {
   openAddWalletModal,
   openBudgetGuideModal,
   openEditBudgetModal,
+  openEditGoalModal,
   openEditNameModal,
+  openEditWalletModal,
   openInstallGuideModal,
   openResetConfirmModal,
   openSettingsModal,
@@ -1772,6 +1901,8 @@ Object.assign(window, {
   openTransactionModal,
   openWalletFilter,
   saveBudgetLimit,
+  saveEditedGoal,
+  saveEditedWallet,
   saveGoalDeposit,
   saveTransactionDraft,
   saveUserName,
